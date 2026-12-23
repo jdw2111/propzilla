@@ -1,0 +1,15 @@
+code: billboard_cell_tower
+name: Passive Infrastructure — Billboards & FCC Cell Towers
+asset_class: infrastructure
+description: >
+  Parcels with existing rent-producing billboards or FCC-registered wireless towers, plus highway-corridor
+  parcels meeting state DOT spacing rules and municipal sign ordinances for new billboard leases.
+criteria:
+  min_vpd: 25000
+  require_billboard_or_tower_eligible: true
+  check_municipal_moratorium: true
+desks_enabled:
+  - infrastructure_lease_audit
+  - zoning_sign_ordinance
+  - traffic_visibility
+  - bear_critic

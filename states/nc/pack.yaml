@@ -1,0 +1,37 @@
+state_code: NC
+state_fips: "37"
+name: North Carolina
+status: reference
+parcel_source_name: NC OneMap Statewide Parcels (Free Public ArcGIS / Bulk Shapefiles)
+parcel_source_url: https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/0
+traffic_source_name: NCDOT Annual Average Daily Traffic (AADT)
+traffic_source_url: https://services.arcgis.com/NuWFvHyDMVmmxMeM/arcgis/rest/services/NCDOT_AADT_Stations/FeatureServer/0
+default_counties:
+  - Mecklenburg
+  - Cabarrus
+  - Wake
+county_fips_map:
+  Alamance: "001"
+  Buncombe: "021"
+  Cabarrus: "025"
+  Catawba: "035"
+  Cumberland: "051"
+  Davidson: "057"
+  Durham: "063"
+  Forsyth: "067"
+  Gaston: "071"
+  Guilford: "081"
+  Iredell: "097"
+  Johnston: "101"
+  Mecklenburg: "119"
+  Montgomery: "123"
+  New Hanover: "129"
+  Orange: "135"
+  Rowan: "159"
+  Stanly: "167"
+  Union: "179"
+  Wake: "183"
+notes: >
+  Gold-standard Propzilla reference State Pack (100 NC counties, 5.7M+ parcels).
+  Uses 100% free public endpoints (NC OneMap, NCDOT AADT, AddressNC, Mecklenburg/Cabarrus CAMA & Accela,
+  plus all nationwide federal layers: Census ACS, FEMA, FCC Broadband, EIA Power, FDIC, HUD FMR, SBA, Overture).

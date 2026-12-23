@@ -1,0 +1,21 @@
+code: car_wash_iba
+name: Touch-Free IBA & Self-Serve Car Wash Value-Add
+asset_class: commercial
+description: >
+  High-VPD arterial self-serve and touch-free in-bay automatic (IBA) car washes with strong land-value floor,
+  affluent 3-mile demographics, and low nearby touch-free/self-serve saturation.
+criteria:
+  min_vpd: 15000
+  min_acres: 0.55
+  max_acres: 3.5
+  min_3mi_mhi: 65000
+  max_carwashes_3mi: 3
+  min_land_value_pct: 0.45
+  exclude_sfha_flood: true
+desks_enabled:
+  - market_traffic
+  - competition_saturation
+  - collateral_land_floor
+  - environmental_utility
+  - owner_motivation
+  - bear_critic

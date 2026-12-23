@@ -1,0 +1,17 @@
+code: section8_lihtc
+name: Section 8 SAFMR Cash-Flow & LIHTC / OZ Tax Incentives
+asset_class: multifamily_residential
+description: >
+  Workforce rentals and small multifamily properties where HUD Small Area Fair Market Rents (SAFMR) exceed
+  market rents by >=15%, layered with Opportunity Zone / LIHTC tax-credit eligibility.
+criteria:
+  min_gross_rent_yield_pct: 9.0
+  min_safmr_spread_pct: 12.0
+  prefer_opportunity_zone: true
+  max_climate_risk_score: 75.0
+desks_enabled:
+  - rental_safmr_yield
+  - tax_incentives_oz_lihtc
+  - neighborhood_retail_quality
+  - building_condition_risk
+  - bear_critic

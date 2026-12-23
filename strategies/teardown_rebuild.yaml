@@ -1,0 +1,20 @@
+code: teardown_rebuild
+name: Inner-Ring Residential Teardown & Infill Rebuild
+asset_class: residential
+description: >
+  Under-improved 1920–1960 bungalows on high-land-value urban infill lots inside rapidly redeveloping blocks
+  (>=30% street turnover, sloped/walkout lot upside, institutional SFR liquidation targets).
+criteria:
+  max_year_built: 1965
+  min_lot_sqft: 7500
+  min_land_value_pct: 0.65
+  min_street_redev_pct: 0.30
+  max_building_sqft: 1350
+  exclude_sfha_flood: true
+desks_enabled:
+  - neighborhood_redev
+  - comps_exit_psf
+  - zoning_historic_hdo
+  - building_condition_risk
+  - owner_motivation
+  - bear_critic

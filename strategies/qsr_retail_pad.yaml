@@ -1,0 +1,18 @@
+code: qsr_retail_pad
+name: QSR & Anchor Retail Expansion Corridor Radar
+asset_class: retail
+description: >
+  High-visibility corner pads along rapidly growing suburban corridors matching site-selection criteria of top
+  30 expanding QSR, grocery, and home-improvement anchors (traffic, daytime density, drive-thru geometry).
+criteria:
+  min_vpd: 20000
+  min_acres: 0.75
+  max_acres: 2.5
+  min_zip_growth_score: 65
+  exclude_sfha_flood: true
+desks_enabled:
+  - brand_expansion_gap
+  - market_traffic
+  - retail_quality_index
+  - zoning_entitlement
+  - bear_critic

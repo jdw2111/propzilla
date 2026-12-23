@@ -1,0 +1,31 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: edge-caddy
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - bud-fox-capital_caddy_data:/data
+      - edge_caddy_config:/config
+      - ${PZIL_HOST_TILES_DIR:-../../data/tiles}:/tiles:ro
+    networks:
+      - edge
+      - bud-fox-capital_bfc-internal
+
+volumes:
+  bud-fox-capital_caddy_data:
+    external: true
+  edge_caddy_config:
+    driver: local
+
+networks:
+  edge:
+    external: true
+  bud-fox-capital_bfc-internal:
+    external: true

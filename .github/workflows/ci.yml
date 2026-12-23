@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pytest
+
+      - name: Run unit test suite
+        run: pytest -q
+
+      - name: Verify State Packs, YAML Strategies & Plugin Contracts
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          import yaml
+          from pzil.plugins import discover_state_packs, DataConnector, StatePackConnector
+
+          packs = discover_state_packs(Path("states"))
+          assert "NC" in packs and "SC" in packs, f"Expected NC & SC State Packs, got {list(packs)}"
+
+          strategies = list(Path("strategies").glob("*.yaml")) + list(Path("strategies").glob("*.yml"))
+          assert strategies, "Expected YAML strategies under strategies/"
+          for p in strategies:
+              spec = yaml.safe_load(p.read_text(encoding="utf-8"))
+              for req in ("code", "name", "asset_class", "criteria", "desks_enabled"):
+                  assert spec.get(req), f"{p.name} missing required key: {req}"
+          print(f"Verified {len(packs)} State Pack(s) and {len(strategies)} YAML strategy spec(s) OK")
+          EOF

@@ -1,0 +1,25 @@
+# =============================================================================
+# Example Edge Caddy reverse proxy for Propzilla (pzil) with automatic HTTPS.
+# Replace `pzil.example.com` with your domain and connect to the `edge` network.
+# =============================================================================
+
+pzil.example.com {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Serve PMTiles directly with native HTTP Range requests
+    handle_path /tiles/* {
+        root * /tiles
+        header Access-Control-Allow-Origin "https://pzil.example.com"
+        header Cache-Control "public, max-age=3600"
+        file_server
+    }
+
+    reverse_proxy pzil-web:8080
+}

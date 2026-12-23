@@ -1,0 +1,18 @@
+code: self_storage
+name: Self-Storage & Boat/RV Supply-Gap Acquisition
+asset_class: industrial_commercial
+description: >
+  Existing mom-and-pop self-storage facilities or commercial/industrial conversion shells in undersupplied
+  3-mile trade areas (< 7 sq ft per capita) with strong housing growth and clean power/access.
+criteria:
+  min_acres: 1.5
+  max_acres: 10.0
+  min_vpd: 10000
+  max_storage_sf_per_capita_3mi: 7.0
+  exclude_sfha_flood: true
+desks_enabled:
+  - supply_demand_gap
+  - zoning_entitlement
+  - collateral_land_floor
+  - owner_motivation
+  - bear_critic

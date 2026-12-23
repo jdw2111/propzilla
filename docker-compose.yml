@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    container_name: propzilla-postgres
+    restart: unless-stopped
+    shm_size: 1g
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pzil}
+      POSTGRES_USER: ${POSTGRES_USER:-pzil_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pzil_local_dev_password}
+      PZIL_APP_DB_USER: ${PZIL_APP_DB_USER:-pzil_app}
+      PZIL_APP_DB_PASSWORD: ${PZIL_APP_DB_PASSWORD:-pzil_app_local_pw}
+      PZIL_ETL_DB_USER: ${PZIL_ETL_DB_USER:-pzil_etl}
+      PZIL_ETL_DB_PASSWORD: ${PZIL_ETL_DB_PASSWORD:-pzil_etl_local_pw}
+    volumes:
+      - propzilla_pgdata:/var/lib/postgresql/data
+      - ./db/01_init_roles.sh:/docker-entrypoint-initdb.d/01_init_roles.sh:ro
+      - ./db/02_schema_ops.sql:/docker-entrypoint-initdb.d/02_schema_ops.sql:ro
+      - ./db/03_schema_core.sql:/docker-entrypoint-initdb.d/03_schema_core.sql:ro
+      - ./db/04_schema_zoning.sql:/docker-entrypoint-initdb.d/04_schema_zoning.sql:ro
+      - ./db/05_schema_enrichment.sql:/docker-entrypoint-initdb.d/05_schema_enrichment.sql:ro
+      - ./db/06_schema_identity.sql:/docker-entrypoint-initdb.d/06_schema_identity.sql:ro
+      - ./db/07_schema_codes.sql:/docker-entrypoint-initdb.d/07_schema_codes.sql:ro
+      - ./db/08_schema_listings.sql:/docker-entrypoint-initdb.d/08_schema_listings.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pzil_admin} -d ${POSTGRES_DB:-pzil}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: propzilla-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PZIL_DATA_DIR: /data
+      PZIL_TILES_DIR: /tiles
+      PZIL_DEV_NO_AUTH: ${PZIL_DEV_NO_AUTH:-1}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - propzilla_data:/data
+      - propzilla_tiles:/tiles
+      - ./db:/app/db:ro
+      - ./states:/app/states:ro
+      - ./strategies:/app/strategies:ro
+      - ./connectors:/app/connectors:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sh", "-c", "pzil migrate && uvicorn pzil.web.app:app --host 0.0.0.0 --port 8000"]
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: propzilla-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PZIL_DATA_DIR: /data
+      PZIL_TILES_DIR: /tiles
+    volumes:
+      - propzilla_data:/data
+      - propzilla_tiles:/tiles
+      - ./db:/app/db:ro
+      - ./states:/app/states:ro
+      - ./strategies:/app/strategies:ro
+      - ./connectors:/app/connectors:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sleep", "infinity"]
+
+volumes:
+  propzilla_pgdata:
+  propzilla_data:
+  propzilla_tiles:

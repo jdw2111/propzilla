@@ -1,0 +1,3054 @@
+{
+  "bundle_id": "clt-adu-accessory-dwelling-v2",
+  "compiled_at": "2026-11-05T00:00:00Z",
+  "compiler_version": "rule-atlas-compiler/1.0.0",
+  "digest": "1f503d7077f73e90ccc7af54f63ac038547f62fffe6bab8603fd47230498f3c8",
+  "jurisdiction_id": "nc-37119-charlotte",
+  "project_types": [
+    "adu_accessory_dwelling"
+  ],
+  "review_summary": {
+    "ai_consensus": 8,
+    "disputed": 0,
+    "human_verified": 0,
+    "machine": 15,
+    "unreviewed": 0
+  },
+  "rules": [
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "For lots in residential use, the cumulative square footage of all accessory structures, excluding accessory dwelling units (ADUs), on a lot shall not exceed the total square footage of the heated area located on the first floor of the principal structure. Accessory structures open to the sky such as, but not limited to, pools and tennis courts, do not count towards this square footage limitation.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The structure shall be subject to the requirements of Section 17.1.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 17.1.F caps the cumulative square footage of all accessory structures on a residential lot, \"excluding accessory dwelling units (ADUs)\", at the heated first-floor area of the principal structure. Where the ADU's accessory structure also holds other accessory space (a garage or storage, for example) the text does not say how much of that structure the exclusion covers: review. ADU location: {adu_location}; other accessory space in the ADU's structure: {adu_structure_has_other_accessory_space}. 17.1.F for the lot's other accessory structures is not evaluated (listed with the 17.1 standards).",
+      "expression": {
+        "args": [
+          {
+            "left": {
+              "input": "adu_location"
+            },
+            "op": "eq",
+            "right": {
+              "literal": "accessory_structure"
+            }
+          },
+          {
+            "left": {
+              "input": "adu_structure_has_other_accessory_space"
+            },
+            "op": "eq",
+            "right": {
+              "literal": true
+            }
+          }
+        ],
+        "op": "and"
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "accessory_structure",
+            "within_principal_structure",
+            "manufactured_home",
+            "recreational_vehicle_travel_trailer_camper_or_motor_vehicle"
+          ],
+          "name": "adu_location",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        },
+        {
+          "name": "adu_structure_has_other_accessory_space",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "receipts/rule-atlas-adjudication-v2v7-20261105/RULINGS.md",
+        "record_uri": "review_records/clt.adu.accessory_structure.other_space_unsettled@1.json",
+        "reviewed_at": "2026-11-05T00:00:00Z",
+        "reviewer": "Codex (11-05 adjudication implementation; AI evidence)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.accessory_structure.other_space_unsettled",
+      "severity": "mandatory",
+      "sha256": "755903a554e8a08859e640cacde241048e2c22c8aa349a5f9a3d3d67c347e3f5",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "adu_location": "accessory_structure",
+            "adu_structure_has_other_accessory_space": true
+          },
+          "name": "an ADU above a garage is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "adu_location": "accessory_structure",
+            "adu_structure_has_other_accessory_space": false
+          },
+          "name": "an ADU-only accessory structure is not applicable"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "adu_location": "within_principal_structure"
+          },
+          "name": "an ADU in the principal structure is not applicable"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_structure_has_other_accessory_space"
+          ],
+          "inputs": {
+            "adu_location": "accessory_structure"
+          },
+          "name": "unstated is unknown"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-16-general-development-regulations#161-lot-development-restrictions",
+          "harvest_sha256": "d7c44c0341d00db180779ca97d669bdea3a07df2af6fd55da65df04e6f9bc8d4",
+          "observed_at": "2026-11-01T19:50:04Z",
+          "quote": "No building, structure, or use of land may be placed on a lot that does not abut a public street with the following exceptions:\n\n1. Land that meets the use definition and any applicable prescribed conditions for a farm in Article 15.\n\n2. A detached single-family dwelling may be constructed on a nonconforming lot existing prior to June 1, 2023 that does not abut a street, provided the lot is at least two acres in size and the lot has access to a public street by a permanent recorded or platted easement at least 15 feet in width for the exclusive use of the single-family dwelling. Such easement shall be maintained in a condition passable for emergency and service vehicles.\n\n3.Buildings that are part of a conservation residential development may be placed on a lot that abuts a common open space area or green area per the standards of Section 4.5.A.\n\n4.Buildings that are part of a compact residential development may be placed on a lot that abuts a common open space area per the standards of Section 4.5.C.\n\n5. Buildings within a cottage court development.\n\n6. Buildings within a multi-dwelling development that meet the requirements of Section 15.4.HHH.2.b.\n\n7. Lots within a nonresidential or mixed-use development site need not abut a street so long as the overall development site abuts a public, network-required private, or non-network required private street and is designed in such a manner that access is furnished to all interior lots or building sites. Vehicular access to interior lots or building sites shall only be across property zoned for such development.\n\n8. Driveways providing access to uses which are located on lots not abutting a street may cross through any zoning district, except for the following zoning districts: Neighborhood 1 Zoning Districts, Neighborhood 2 Zoning Districts, and the MHP Zoning District.\n\n9. For cul-de-sac lots, the minimum lot frontage at the right-of-way shall be no less than 15 feet.\n\n10.Single-family, duplex, triplex, and quadraplex dwellings collocated on the same parcel as the campus development they serve and support and per the prescribed conditions of Section 15.4.",
+          "section_id": "161-lot-development-restrictions",
+          "source_id": "charlotte_udo_article_16"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 16.1.B: \"No building, structure, or use of land may be placed on a lot that does not abut a public street\", with listed exceptions (for example 16.1.B.2, which lets a detached single-family dwelling, not an ADU, be built on a two-acre nonconforming lot reached by an easement). Lot abuts a public street: {lot_abuts_public_street}. Yes passes. No is a review: whether any listed exception reaches an ADU is not evaluated here.",
+      "expression": {
+        "left": {
+          "input": "lot_abuts_public_street"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "lot_abuts_public_street",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "manual_review",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.lot.street_abutment@2.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.lot.street_abutment",
+      "severity": "mandatory",
+      "sha256": "8c4ea77b91f1be75630991dfdc25a23bcf4589ba80775776759ba4d36c4411fb",
+      "supersedes": "clt.adu.lot.street_abutment@1",
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "lot_abuts_public_street": true
+          },
+          "name": "a lot on a public street passes"
+        },
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "lot_abuts_public_street": false
+          },
+          "name": "a landlocked lot is a review"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "lot_abuts_public_street"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "lot_abuts_public_street": true
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "*"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": [
+          "historic"
+        ],
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts#142-hdo-historic-district-overlay",
+          "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+          "observed_at": "2026-11-01T19:48:09Z",
+          "quote": "No portion of any parcel, building exterior, or other structure, including but not limited to masonry walls, fences, light fixtures, steps and pavement, or other appurtenant features, above-ground utility structures, any type of outdoor advertising sign, or significant landscape and natural features may be erected, altered, restored, moved, or demolished within an HDO until after the property owner, or his/her designated agent, has contacted the Historic District Commission staff to determine whether the project will require a Certificate of Appropriateness (COA).",
+          "section_id": "142-hdo-historic-district-overlay",
+          "source_id": "charlotte_udo_article_14"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts#142-hdo-historic-district-overlay",
+          "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+          "observed_at": "2026-11-01T19:48:09Z",
+          "quote": "A Certificate of Appropriateness shall be issued by the Historic District Commission prior to the issuance of a building permit or other permit granted, for the purposes of constructing, altering, moving, or demolishing structures.",
+          "section_id": "142-hdo-historic-district-overlay",
+          "source_id": "charlotte_udo_article_14"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts#142-hdo-historic-district-overlay",
+          "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+          "observed_at": "2026-11-01T19:48:09Z",
+          "quote": "The Historic District Commission has no jurisdiction over interior spaces, unless the arrangement of interior features directly affects the integrity of the exterior of the property and, therefore, would be incongruous with the special character of the district as a whole.",
+          "section_id": "142-hdo-historic-district-overlay",
+          "source_id": "charlotte_udo_article_14"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "A parcel in a Historic District Overlay: no portion of a parcel, building exterior or other structure, as 14.2.D.1 lists them, may be erected, altered, moved or demolished until the owner has contacted the Historic District Commission staff to find out whether a Certificate of Appropriateness is needed (UDO 14.2.D.1), and a required Certificate is issued before any building permit (14.2.D.2). An ADU in an HDO is a review; the Certificate itself is listed as not evaluated. UDO 14.2.G: \"The Historic District Commission has no jurisdiction over interior spaces, unless the arrangement of interior features directly affects the integrity of the exterior of the property and, therefore, would be incongruous with the special character of the district as a whole.\"",
+      "expression": {
+        "left": {
+          "literal": "conditional"
+        },
+        "op": "eq",
+        "right": {
+          "literal": "by_right"
+        }
+      },
+      "family": "overlay",
+      "inputs": [],
+      "on_false": "manual_review",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "receipts/rule-atlas-adjudication-v2v7-20261105/RULINGS.md",
+        "record_uri": "review_records/clt.adu.overlay.hdo@2.json",
+        "reviewed_at": "2026-11-05T00:00:00Z",
+        "reviewer": "Codex (11-05 adjudication implementation; AI evidence)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.overlay.hdo",
+      "severity": "mandatory",
+      "sha256": "18894295c4b5562eec1873756f948c509d416966c4547b72ac4984248f19bb60",
+      "supersedes": "clt.adu.overlay.hdo@1",
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "$overlays": [
+              "historic"
+            ]
+          },
+          "name": "HDO parcel is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$overlays": []
+          },
+          "name": "not applicable without the overlay"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "An ADU located within an accessory structure shall comply with the following additional requirements:",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The heated floor area of the ADU shall not exceed 600 heated square feet or 70% of the total floor area of the principal residential use, whichever is greater. However, in no case shall the ADU exceed 1,000 heated square feet.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The structure shall be subject to the requirements of Section 17.1.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [
+        "clt.adu.size.not_accessory_structure",
+        "clt.adu.size.rounding_margin"
+      ],
+      "explanation_template": "UDO 15.6.F.6.a (an ADU within an accessory structure): heated floor area at most 600 heated square feet or 70% of the total floor area of the principal residential use, whichever is greater, and never more than 1,000 heated square feet. ADU heated floor area: {adu_heated_floor_area}. At most 600 passes under every reading. The 70% branch turns on \"the total floor area of the principal residential use\", which the text does not define (heated or gross, garage or not, one duplex unit or both), and 2.1.E rounding of the computed figure is not settled, so an ADU over 600 and under 1,000.5 square feet is a review (exception rounding_margin), never a pass or a fail. At 1,000.5 or more it fails under every reading. Not applicable to an ADU that is not in an accessory structure (exception not_accessory_structure): the text sets no size cap there. The structure is also subject to 17.1 (15.6.F.6.b), whose location and setback standards are listed as not evaluated.",
+      "expression": {
+        "left": {
+          "input": "adu_heated_floor_area"
+        },
+        "op": "lte",
+        "right": {
+          "literal": "600",
+          "unit": "sq ft"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_heated_floor_area",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "measure",
+          "unit": "sq ft"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.size.accessory_structure@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.size.accessory_structure",
+      "severity": "mandatory",
+      "sha256": "71edafdf98a8beb1a5ea9da40fcba79c42456f483908e4e382d17dbdca198a2f",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "600"
+            }
+          },
+          "name": "600 sq ft passes under every reading"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "800"
+            }
+          },
+          "name": "800 sq ft fails before its exception (which reviews it)"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "1100"
+            }
+          },
+          "name": "1,100 sq ft fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_heated_floor_area"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "600"
+            }
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "An ADU located within an accessory structure shall comply with the following additional requirements:\n\na. The heated floor area of the ADU shall not exceed 600 heated square feet or 70% of the total floor area of the principal residential use, whichever is greater. However, in no case shall the ADU exceed 1,000 heated square feet.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "Exception to clt.adu.size.accessory_structure: the 15.6.F.6 size cap applies to \"An ADU located within an accessory structure\". ADU location: {adu_location}. Any other location lifts the size rule (not applicable).",
+      "expression": {
+        "left": {
+          "input": "adu_location"
+        },
+        "op": "ne",
+        "right": {
+          "literal": "accessory_structure"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "accessory_structure",
+            "within_principal_structure",
+            "manufactured_home",
+            "recreational_vehicle_travel_trailer_camper_or_motor_vehicle"
+          ],
+          "name": "adu_location",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 20,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.size.not_accessory_structure@2.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.size.not_accessory_structure",
+      "severity": "mandatory",
+      "sha256": "9ffedc9fb428cc465b9ca2c4186a54e717e4e26edad4ea4b8fd30a19bf0ebda0",
+      "supersedes": "clt.adu.size.not_accessory_structure@1",
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_location": "within_principal_structure"
+          },
+          "name": "an ADU inside the principal structure lifts the size rule"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "adu_location": "accessory_structure"
+          },
+          "name": "an ADU in an accessory structure does not"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_location"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-i-ordinance-introduction/article-2-rules-of-construction-abbreviations-definitions#21-rules-of-construction",
+          "harvest_sha256": "70202dca952dd54349a287b759ec5ab69fb20e43d84c1392e94a85c7deb0881c",
+          "observed_at": "2026-11-01T19:49:47Z",
+          "quote": "E. Fractions Any fraction of a half or more shall be rounded up to nearest whole number, and a fraction of less than a half will be rounded down to the nearest whole number, unless how such fraction is treated is specifically indicated in an Ordinance regulation.",
+          "section_id": "21-rules-of-construction",
+          "source_id": "charlotte_udo_article_2"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The heated floor area of the ADU shall not exceed 600 heated square feet or 70% of the total floor area of the principal residential use, whichever is greater. However, in no case shall the ADU exceed 1,000 heated square feet.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "Exception to clt.adu.size.accessory_structure: over 600 heated square feet the cap is 70% of \"the total floor area of the principal residential use\", a measure the text does not define, up to 1,000 square feet; and UDO 2.1.E rounds a fraction of a half or more up \"unless how such fraction is treated is specifically indicated\", without saying whether that reaches a measured area. An ADU of {adu_heated_floor_area}, over 600 and under 1,000.5 square feet, is therefore a review, not a fail. At 1,000.5 or more this exception is not applicable and the fail stands.",
+      "expression": {
+        "left": {
+          "input": "adu_heated_floor_area"
+        },
+        "op": "lt",
+        "right": {
+          "literal": "1000.5",
+          "unit": "sq ft"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_heated_floor_area",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "measure",
+          "unit": "sq ft"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 20,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.size.rounding_margin@2.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.size.rounding_margin",
+      "severity": "mandatory",
+      "sha256": "edf4d74f0ec731d7f190671e640d28de28e7a26bdceaa67a9198cb705450f963",
+      "supersedes": "clt.adu.size.rounding_margin@1",
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "800"
+            }
+          },
+          "name": "800 sq ft is a review"
+        },
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "1000.3"
+            }
+          },
+          "name": "1,000.3 sq ft is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "adu_heated_floor_area": {
+              "unit": "sq ft",
+              "value": "1000.5"
+            }
+          },
+          "name": "1,000.5 sq ft is a decided fail (not applicable)"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The accessory dwelling unit (ADU) shall be clearly subordinate to the principal residential use.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Dwelling – Accessory Unit (ADU). An additional dwelling unit associated with and incidental to a principal dwelling.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.6.F.1: the ADU \"shall be clearly subordinate to the principal residential use\"; 15.3 calls it \"incidental to a principal dwelling\". The text gives no measure of \"clearly subordinate\" (the 15.6.F.6.a size cap is a separate requirement and does not reach an ADU inside the principal structure), so whether an ADU meets it is a person's judgment: every ADU is a review on this point, never a pass and never a fail. Consequence: no ADU result is ever permissive under this bundle; the other rules still name every blocker the text decides.",
+      "expression": {
+        "left": {
+          "literal": "measure_stated"
+        },
+        "op": "eq",
+        "right": {
+          "literal": "no_measure_stated"
+        }
+      },
+      "family": "use",
+      "inputs": [],
+      "on_false": "manual_review",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.clearly_subordinate@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.clearly_subordinate",
+      "severity": "mandatory",
+      "sha256": "ef9fd8c66b4e2cd3b658571f00863a73231ad195f598bc219044842755bf8c30",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {},
+          "name": "every ADU is a review on subordination"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "An accessory dwelling unit (ADU) shall include separate cooking and sanitary facilities and is a complete, separate dwelling unit.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-i-ordinance-introduction/article-2-rules-of-construction-abbreviations-definitions#23-general-definitions",
+          "harvest_sha256": "70202dca952dd54349a287b759ec5ab69fb20e43d84c1392e94a85c7deb0881c",
+          "observed_at": "2026-11-01T19:49:47Z",
+          "quote": "Dwelling Unit. A single unit providing complete, independent living facilities for no more than one family, including permanent provisions for living, sleeping, eating, cooking, and sanitation.",
+          "section_id": "23-general-definitions",
+          "source_id": "charlotte_udo_article_2"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.3: an ADU \"shall include separate cooking and sanitary facilities and is a complete, separate dwelling unit\", and 2.3 defines a Dwelling Unit as \"A single unit providing complete, independent living facilities for no more than one family, including permanent provisions for living, sleeping, eating, cooking, and sanitation.\" adu_is_complete_dwelling_unit is true only when the ADU has all of these, its own (separate) cooking and sanitary facilities included: {adu_is_complete_dwelling_unit}. Yes passes. Otherwise the space is not an ADU as defined but some other use or accessory structure (17.1.A) that this bundle does not evaluate: review.",
+      "expression": {
+        "left": {
+          "input": "adu_is_complete_dwelling_unit"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_is_complete_dwelling_unit",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "manual_review",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.complete_unit@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.complete_unit",
+      "severity": "mandatory",
+      "sha256": "e6762858ea08a48ede8b8ebfb89f62fd33000ea0cc1a2dab2de137ace4d117ff",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_is_complete_dwelling_unit": true
+          },
+          "name": "a complete unit passes"
+        },
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "adu_is_complete_dwelling_unit": false
+          },
+          "name": "a space without all the provisions is a review (not an ADU as defined)"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_is_complete_dwelling_unit"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_is_complete_dwelling_unit": true
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts#146-cco-cottage-court-overlay-district",
+          "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+          "observed_at": "2026-11-01T19:48:09Z",
+          "quote": "Accessory dwelling units are prohibited within a cottage court development.",
+          "section_id": "146-cco-cottage-court-overlay-district",
+          "source_id": "charlotte_udo_article_14"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts#146-cco-cottage-court-overlay-district",
+          "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+          "observed_at": "2026-11-01T19:48:09Z",
+          "quote": "Cottage court residential development is allowed in the N1-A, N1-B, N1-C, N1-D, and N1-E Zoning Districts.",
+          "section_id": "146-cco-cottage-court-overlay-district",
+          "source_id": "charlotte_udo_article_14"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 14.6.C.2: \"Accessory dwelling units are prohibited within a cottage court development.\" Lot part of a cottage court development: {part_of_cottage_court_development}. No passes; yes fails; unstated is unknown. UDO 14.6.B.1: \"Cottage court residential development is allowed in the N1-A, N1-B, N1-C, N1-D, and N1-E Zoning Districts.\"",
+      "expression": {
+        "left": {
+          "input": "part_of_cottage_court_development"
+        },
+        "op": "eq",
+        "right": {
+          "literal": false
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "part_of_cottage_court_development",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "receipts/rule-atlas-adjudication-v2v7-20261105/RULINGS.md",
+        "record_uri": "review_records/clt.adu.use.cottage_court@1.json",
+        "reviewed_at": "2026-11-05T00:00:00Z",
+        "reviewer": "Codex (11-05 adjudication implementation; AI evidence)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.cottage_court",
+      "severity": "mandatory",
+      "sha256": "a943000565906fec89815a53c182dd457ef2cdefcdc7961a3cb00b918cdcd7cc",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "part_of_cottage_court_development": false
+          },
+          "name": "not in a cottage court passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "part_of_cottage_court_development": true
+          },
+          "name": "within a cottage court fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "part_of_cottage_court_development"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "part_of_cottage_court_development": false
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a duplex dwelling in any zoning district in which a duplex dwelling is allowed when each unit of the duplex is not located on a sublot and in accordance with the prescribed conditions of Section 15.4.EE.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#152-global-use-matrix",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "| Dwelling – Single-Family | X | X | X | X | X | X | PC | PC | Not allowed | PC | PC | Not allowed | PC | PC | PC | Not allowed | Not allowed |",
+          "section_id": "152-global-use-matrix",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#154-principal-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "8. In the CG and CR Zoning Districts, duplex buildings shall be allowed as a component of a multi-dwelling development subject to the following:\n\na. The multi-dwelling development site shall be located in a Neighborhood Center, Community Activity Center, or Regional Activity Center Place Type.\n\nb. The multi-dwelling development shall comply with the dimensional and design standards and open space requirements of the NC Zoning District.\n\nc. For multi-dwelling developments less than two acres, the combination of duplex, triplex, and quadraplex buildings may be up to 50% of the buildings in the development. The remainder of the buildings in the multi-dwelling development shall be multi-family. Detached single-family dwellings shall not be a component of the multi-dwelling development.\n\nd. For multi-dwelling developments two acres or more, the combination of duplex, triplex, and quadraplex buildings may be up to 25% of the buildings in the development. The remainder of the buildings in the multi-dwelling development shall be multi-family. Detached single-family dwellings shall not be a component of the multi-dwelling development.",
+          "section_id": "154-principal-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "In CR a single-family dwelling is not allowed (Table 15-1), so an ADU there can accompany only a duplex (15.6.F.2.b). 15.4.EE provides for a CR duplex as a component of a multi-dwelling development (EE.8), and the text does not settle a standalone CR duplex or how 15.6.F.3 (\"one ADU ... on the lot\") applies on a multi-dwelling site. An ADU with a duplex principal in CR is a review. Principal: {principal_dwelling_type}.",
+      "expression": {
+        "left": {
+          "input": "principal_dwelling_type"
+        },
+        "op": "eq",
+        "right": {
+          "literal": "duplex"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "single_family",
+            "duplex",
+            "triplex",
+            "quadraplex",
+            "multi_family",
+            "manufactured_home",
+            "other_or_none"
+          ],
+          "name": "principal_dwelling_type",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.cr_duplex_unsettled@2.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.cr_duplex_unsettled",
+      "severity": "mandatory",
+      "sha256": "ee91f73e96ed656d80a9a43748df9d16ed0160d0fa87df5924b7720fac9434d5",
+      "supersedes": "clt.adu.use.cr_duplex_unsettled@1",
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "a duplex principal in CR is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "a single-family principal is decided elsewhere (fails sf_district)"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_dwelling_type"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "N1-C",
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "not applicable outside CR"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The ADU shall not be served by a driveway separate from that serving the principal dwelling. However, if the ADU is located on a corner lot, a through lot abutting two parallel local public streets, or a lot that abuts an alley, a separate driveway may be provided from the side street, the local public street with reverse frontage, or the alley, whichever applies.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.6.F.5: the ADU shall not be served by a driveway separate from the principal dwelling's, except that on a corner lot, a through lot abutting two parallel local public streets, or a lot abutting an alley, a separate driveway may come from the side street, the local public street with reverse frontage, or the alley. Separate driveway: {adu_separate_driveway}; its access: {adu_separate_driveway_access}. No separate driveway passes; a separate one from one of those three passes; from anywhere else it fails; a separate driveway with its access unstated is unknown.",
+      "expression": {
+        "args": [
+          {
+            "left": {
+              "input": "adu_separate_driveway"
+            },
+            "op": "eq",
+            "right": {
+              "literal": false
+            }
+          },
+          {
+            "left": {
+              "input": "adu_separate_driveway_access"
+            },
+            "op": "in",
+            "set": [
+              {
+                "literal": "corner_lot_side_street"
+              },
+              {
+                "literal": "through_lot_reverse_frontage_local_street"
+              },
+              {
+                "literal": "alley"
+              }
+            ]
+          }
+        ],
+        "op": "or"
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_separate_driveway",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        },
+        {
+          "enum": [
+            "corner_lot_side_street",
+            "through_lot_reverse_frontage_local_street",
+            "alley",
+            "other"
+          ],
+          "name": "adu_separate_driveway_access",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.driveway@1.json",
+        "consensus_sha256": "4c619a618d42eb334b9579ab27e4433e728727993d6c68078e86c7f630f45e1f",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.driveway@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.driveway",
+      "severity": "mandatory",
+      "sha256": "c7aa65725417a92256bb436fba0b69f2520f01a4cc3b19e3d6bbc7e40c23065d",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_separate_driveway": false
+          },
+          "name": "a shared driveway passes"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_separate_driveway": true,
+            "adu_separate_driveway_access": "alley"
+          },
+          "name": "a separate driveway from the alley passes"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_separate_driveway": true,
+            "adu_separate_driveway_access": "corner_lot_side_street"
+          },
+          "name": "a corner lot's side-street driveway passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_separate_driveway": true,
+            "adu_separate_driveway_access": "other"
+          },
+          "name": "a second driveway from the front street fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_separate_driveway_access"
+          ],
+          "inputs": {
+            "adu_separate_driveway": true
+          },
+          "name": "a separate driveway with access unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_separate_driveway": false
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a duplex dwelling in any zoning district in which a duplex dwelling is allowed when each unit of the duplex is not located on a sublot and in accordance with the prescribed conditions of Section 15.4.EE.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.6.F.2.b permits an ADU with a duplex only \"when each unit of the duplex is not located on a sublot\". A duplex principal whose units are on sublots fails; one whose units are not passes this rule. Principal: {principal_dwelling_type}; duplex units on sublots: {duplex_on_sublots}. A single-family principal is not restricted by this rule.",
+      "expression": {
+        "args": [
+          {
+            "left": {
+              "input": "principal_dwelling_type"
+            },
+            "op": "ne",
+            "right": {
+              "literal": "duplex"
+            }
+          },
+          {
+            "left": {
+              "input": "duplex_on_sublots"
+            },
+            "op": "eq",
+            "right": {
+              "literal": false
+            }
+          }
+        ],
+        "op": "or"
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "single_family",
+            "duplex",
+            "triplex",
+            "quadraplex",
+            "multi_family",
+            "manufactured_home",
+            "other_or_none"
+          ],
+          "name": "principal_dwelling_type",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        },
+        {
+          "name": "duplex_on_sublots",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.duplex_sublots@1.json",
+        "consensus_sha256": "642d524f58ad660cfabe6aafb35f086be21c2cfcfcebc79e0084a5698a3c83a6",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.duplex_sublots@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.duplex_sublots",
+      "severity": "mandatory",
+      "sha256": "0737277e40bc6d608a699d3b635c2b962cc9dcfc9719580309397e984abe0ed6",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "duplex_on_sublots": false,
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "duplex not on sublots passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "duplex_on_sublots": true,
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "duplex on sublots fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "duplex_on_sublots"
+          ],
+          "inputs": {
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "duplex, sublots unstated, is unknown"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "a single-family principal is not restricted"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "duplex_on_sublots": false,
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "ADUs are not permitted in manufactured homes, recreational vehicles, travel trailers, campers, or any other type of motor vehicle.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "An ADU located within an accessory structure shall comply with the following additional requirements:",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.3 (ADU definition): \"ADUs are not permitted in manufactured homes, recreational vehicles, travel trailers, campers, or any other type of motor vehicle.\" ADU location: {adu_location}. A manufactured home or any vehicle fails; an accessory structure or the principal structure passes this rule (each has its own further rules).",
+      "expression": {
+        "left": {
+          "input": "adu_location"
+        },
+        "op": "in",
+        "set": [
+          {
+            "literal": "accessory_structure"
+          },
+          {
+            "literal": "within_principal_structure"
+          }
+        ]
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "accessory_structure",
+            "within_principal_structure",
+            "manufactured_home",
+            "recreational_vehicle_travel_trailer_camper_or_motor_vehicle"
+          ],
+          "name": "adu_location",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.location_kind@1.json",
+        "consensus_sha256": "d80df277df80d93707bbc8a5ac924de527da04a0241b7739d3d1ac043593197f",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.location_kind@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.location_kind",
+      "severity": "mandatory",
+      "sha256": "98f3d42670aca066c2ec5b6d7d2497a86f5e9554aeeab2e8ab7309f1d7d8b138",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_location": "accessory_structure"
+          },
+          "name": "an accessory structure passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_location": "manufactured_home"
+          },
+          "name": "a manufactured home fails"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_location": "recreational_vehicle_travel_trailer_camper_or_motor_vehicle"
+          },
+          "name": "a travel trailer fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_location"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_location": "accessory_structure"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Only one ADU shall be permitted on the lot.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-16-general-development-regulations#161-lot-development-restrictions",
+          "harvest_sha256": "d7c44c0341d00db180779ca97d669bdea3a07df2af6fd55da65df04e6f9bc8d4",
+          "observed_at": "2026-11-01T19:50:04Z",
+          "quote": "1. Lots used for single-family, duplex, triplex, and quadraplex dwellings are limited to one principal structure per lot unless specifically permitted as follows:\n\na. Such dwellings are part of a multi-dwelling development.",
+          "section_id": "161-lot-development-restrictions",
+          "source_id": "charlotte_udo_article_16"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#154-principal-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Each dwelling type in a multi-dwelling development shall meet zoning district dimensional and design standards unless modified by this section.",
+          "section_id": "154-principal-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "The principal dwelling is a component of a multi-dwelling development: {principal_component_of_multi_dwelling_development}. A multi-dwelling development puts several principal structures on one lot (16.1.A.1.a) under the 15.4.HHH site standards, 15.6.F.3 limits a lot to one ADU (\"Only one ADU shall be permitted on the lot\"), and the text does not settle how a lot of several principal dwellings or those standards treat an ADU beyond that count: review. A principal that is not in a multi-dwelling development is not applicable here; unstated is unknown.",
+      "expression": {
+        "left": {
+          "input": "principal_component_of_multi_dwelling_development"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "principal_component_of_multi_dwelling_development",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.mdd_principal_unsettled@2.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.mdd_principal_unsettled",
+      "severity": "mandatory",
+      "sha256": "7d3f7daa1bf8812e50e1a1a0c1a60003230fc7c7055cd1250b4a002fa921ef72",
+      "supersedes": "clt.adu.use.mdd_principal_unsettled@1",
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "principal_component_of_multi_dwelling_development": true
+          },
+          "name": "an MDD component principal is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "principal_component_of_multi_dwelling_development": false
+          },
+          "name": "a standalone principal is not applicable"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_component_of_multi_dwelling_development"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "principal_component_of_multi_dwelling_development": true
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Only one ADU shall be permitted on the lot.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.6.F.3: \"Only one ADU shall be permitted on the lot.\" Other ADUs already on the lot (existing or approved): {other_adus_on_lot}. None passes; one or more fails. Unstated is unknown.",
+      "expression": {
+        "left": {
+          "input": "other_adus_on_lot"
+        },
+        "op": "eq",
+        "right": {
+          "literal": 0
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "other_adus_on_lot",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "integer"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.one_per_lot@1.json",
+        "consensus_sha256": "62beedd7d6f4cf050ce71ad3e7a1ee387f35b5c20c115ea96cec62224009605e",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.one_per_lot@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.one_per_lot",
+      "severity": "mandatory",
+      "sha256": "c59a1673d80f119eac8ed6982bd2ed7ecef217717d3aef27d9f805e0f479c5bd",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "other_adus_on_lot": 0
+          },
+          "name": "no other ADU passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "other_adus_on_lot": 1
+          },
+          "name": "a second ADU fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "other_adus_on_lot"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "other_adus_on_lot": 0
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a single-family dwelling in any zoning district in which a single-family dwelling is allowed and in accordance with the prescribed conditions of Section 15.4.HH.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a duplex dwelling in any zoning district in which a duplex dwelling is allowed when each unit of the duplex is not located on a sublot and in accordance with the prescribed conditions of Section 15.4.EE.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "No accessory structure shall be constructed before the principal structure or use receives building permit or zoning use approval.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "Construction of an accessory structure may be approved in conjunction with approval of construction of the principal use.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "Such accessory structure shall not be occupied or used until all permits for the principal structure are passed and closed, and a certificate of compliance or occupancy is obtained.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "An ADU is permitted in conjunction with its principal dwelling \"in accordance with the prescribed conditions\" of 15.4.HH (single-family) or 15.4.EE (duplex) (15.6.F.2), and an accessory structure may not be built before the principal structure receives building permit or zoning use approval, though both may be approved together (17.1.C). This bundle does not evaluate the principal dwelling. Principal dwelling status: {principal_dwelling_status}. A principal that exists, or is approved, in conformance with the ordinance passes this rule. A principal proposed with the ADU and not yet approved, a nonconforming principal, or one not lawfully established is a review: evaluate it first (the single-family or duplex bundle), and whether an ADU may accompany a nonconforming principal is not settled by 15.6.F. An ADU in an accessory structure approved with its principal may not be occupied until the principal's permits are closed and a certificate of compliance or occupancy is obtained (17.1.C).",
+      "expression": {
+        "left": {
+          "input": "principal_dwelling_status"
+        },
+        "op": "in",
+        "set": [
+          {
+            "literal": "existing_conforming"
+          },
+          {
+            "literal": "approved_conforming"
+          }
+        ]
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "existing_conforming",
+            "approved_conforming",
+            "proposed_not_yet_approved",
+            "nonconforming",
+            "not_lawfully_established"
+          ],
+          "name": "principal_dwelling_status",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "manual_review",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.principal_status@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.principal_status",
+      "severity": "mandatory",
+      "sha256": "16dcc995930b2e3eaee9f46a17424f09e3260057b232e8dc49fb1add532d83a4",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_status": "existing_conforming"
+          },
+          "name": "an existing conforming principal passes"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_status": "approved_conforming"
+          },
+          "name": "an approved conforming principal passes"
+        },
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "principal_dwelling_status": "proposed_not_yet_approved"
+          },
+          "name": "a principal not yet approved is a review"
+        },
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "principal_dwelling_status": "nonconforming"
+          },
+          "name": "a nonconforming principal is a review"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_dwelling_status"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "principal_dwelling_status": "existing_conforming"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#152-global-use-matrix",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "| Dwelling – Accessory Unit (ADU) | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | PC | Not allowed |",
+          "section_id": "152-global-use-matrix",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#152-global-use-matrix",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "A “PC” indicates that the use is allowed in the zoning district and shall comply with the prescribed conditions of this Article (Sections 15.4 through 15.6).",
+          "section_id": "152-global-use-matrix",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a single-family dwelling in any zoning district in which a single-family dwelling is allowed and in accordance with the prescribed conditions of Section 15.4.HH.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a duplex dwelling in any zoning district in which a duplex dwelling is allowed when each unit of the duplex is not located on a sublot and in accordance with the prescribed conditions of Section 15.4.EE.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Dwelling – Accessory Unit (ADU). An additional dwelling unit associated with and incidental to a principal dwelling.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "Table 15-1 marks the ADU PC (allowed, subject to the prescribed conditions, 15.2.B.2) in all eleven covered districts. UDO 15.6.F.2 permits an ADU only in conjunction with a single-family dwelling (F.2.a) or a duplex dwelling (F.2.b). Principal dwelling: {principal_dwelling_type}. Single-family or duplex passes this rule (the district and form conditions are separate rules); any other principal (triplex, quadraplex, multi-family, manufactured home, none) fails: the text names no other principal an ADU may accompany. Unstated is unknown.",
+      "expression": {
+        "left": {
+          "input": "principal_dwelling_type"
+        },
+        "op": "in",
+        "set": [
+          {
+            "literal": "single_family"
+          },
+          {
+            "literal": "duplex"
+          }
+        ]
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "single_family",
+            "duplex",
+            "triplex",
+            "quadraplex",
+            "multi_family",
+            "manufactured_home",
+            "other_or_none"
+          ],
+          "name": "principal_dwelling_type",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.principal_type@1.json",
+        "consensus_sha256": "925ebdf5838a7af0eda4bddbf7dbf4f720ac383e0601cb7c74f87cfd103f7c47",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.principal_type@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.principal_type",
+      "severity": "mandatory",
+      "sha256": "d5ddcd37426b918791bad8dbd169f91fdf0274d1d5c95e8492042065e38f8005",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family principal passes"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "duplex principal passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "principal_dwelling_type": "triplex"
+          },
+          "name": "triplex principal fails"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "principal_dwelling_type": "other_or_none"
+          },
+          "name": "no principal dwelling fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_dwelling_type"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Only one ADU shall be permitted on the lot.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "On individual lots with a single-family, duplex, triplex, or quadraplex principal structure any accessory structure(s) shall be located on the same lot as the principal structure.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "All accessory structures shall be located on the same site as the principal structure they support.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [
+        "clt.adu.use.same_lot.mdd_site"
+      ],
+      "explanation_template": "On a lot with a single-family or duplex principal structure any accessory structure shall be located on the same lot as the principal structure (17.1.B; 17.1.E.4), and 15.6.F.3 counts the ADU \"on the lot\". ADU on the same lot as its principal dwelling: {adu_on_same_lot_as_principal}. Yes passes; no fails; unstated is unknown.",
+      "expression": {
+        "left": {
+          "input": "adu_on_same_lot_as_principal"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_on_same_lot_as_principal",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.same_lot@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.same_lot",
+      "severity": "mandatory",
+      "sha256": "b2fc0402737e636db77d8ffe99abf5c7059e13143a8250138716571d46c3f238",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_on_same_lot_as_principal": true
+          },
+          "name": "same lot passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_on_same_lot_as_principal": false
+          },
+          "name": "another lot fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_on_same_lot_as_principal"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_on_same_lot_as_principal": true
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "All accessory structures shall be located on the same site as the principal structure they support.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures#171-general-standards-for-accessory-structures",
+          "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+          "observed_at": "2026-11-01T19:48:13Z",
+          "quote": "On individual lots with a single-family, duplex, triplex, or quadraplex principal structure any accessory structure(s) shall be located on the same lot as the principal structure.",
+          "section_id": "171-general-standards-for-accessory-structures",
+          "source_id": "charlotte_udo_article_17"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "Exception to clt.adu.use.same_lot (consensus-v1 round-2 safety check): 17.1.B's same-lot rule is stated for \"individual lots\" with a single-family, duplex, triplex or quadraplex principal, and 17.1.E.4 asks only for \"the same site\". For a principal that is a component of a multi-dwelling development ({principal_component_of_multi_dwelling_development}) an ADU on another lot of the same site is not decided by the text: the same_lot fail becomes a review.",
+      "expression": {
+        "left": {
+          "input": "principal_component_of_multi_dwelling_development"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "principal_component_of_multi_dwelling_development",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 20,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.same_lot.mdd_site@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.same_lot.mdd_site",
+      "severity": "mandatory",
+      "sha256": "fd5f024603782d495a44d7f7ac0542288110fd0a2d1578f4d39875ace05c6a1d",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "principal_component_of_multi_dwelling_development": true
+          },
+          "name": "an MDD principal turns the fail into a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "principal_component_of_multi_dwelling_development": false
+          },
+          "name": "a standalone principal: the fail stands"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_component_of_multi_dwelling_development"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown (the fail becomes unknown)"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "The ADU and its associated principal dwelling shall be under the same ownership.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "UDO 15.6.F.4: the ADU and its associated principal dwelling shall be under the same ownership. Same ownership: {adu_and_principal_same_ownership}. Yes passes; no fails; unstated is unknown.",
+      "expression": {
+        "left": {
+          "input": "adu_and_principal_same_ownership"
+        },
+        "op": "eq",
+        "right": {
+          "literal": true
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "name": "adu_and_principal_same_ownership",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.same_ownership@1.json",
+        "consensus_sha256": "5abe2a16634c588e852d26fe308d393526423ab1ae65c301d0810727068cd949",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.same_ownership@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.same_ownership",
+      "severity": "mandatory",
+      "sha256": "9cdec5688f81ce8277a97eb6837c55b754d5b766d0fe359a1836435aa786c00d",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "adu_and_principal_same_ownership": true
+          },
+          "name": "same ownership passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "adu_and_principal_same_ownership": false
+          },
+          "name": "separate ownership fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_and_principal_same_ownership"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_and_principal_same_ownership": true
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "CG"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a single-family dwelling in any zoning district in which a single-family dwelling is allowed and in accordance with the prescribed conditions of Section 15.4.HH.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#154-principal-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In the CG and OFC Zoning Districts, only single-family dwellings on an individual parcel(s) existing legally prior to the June 1, 2023 effective date of this ordinance shall be allowed.",
+          "section_id": "154-principal-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "In CG a single-family dwelling is allowed only on an individual parcel that existed legally before 1 June 2023 (15.4.HH.2), and 15.6.F.2.a permits an ADU with a single-family dwelling only in accordance with 15.4.HH. A single-family principal on a parcel created on or after that date fails; on an older parcel this rule passes. Principal: {principal_dwelling_type}; parcel existed legally before 2023-06-01: {lot_legally_existed_before_2023_06_01}. A duplex principal is not restricted by this rule.",
+      "expression": {
+        "args": [
+          {
+            "left": {
+              "input": "principal_dwelling_type"
+            },
+            "op": "ne",
+            "right": {
+              "literal": "single_family"
+            }
+          },
+          {
+            "left": {
+              "input": "lot_legally_existed_before_2023_06_01"
+            },
+            "op": "eq",
+            "right": {
+              "literal": true
+            }
+          }
+        ],
+        "op": "or"
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "single_family",
+            "duplex",
+            "triplex",
+            "quadraplex",
+            "multi_family",
+            "manufactured_home",
+            "other_or_none"
+          ],
+          "name": "principal_dwelling_type",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        },
+        {
+          "name": "lot_legally_existed_before_2023_06_01",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "boolean"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.sf_cg@1.json",
+        "consensus_sha256": "b93880a95fcd1cc32c2573dd375ce1b4ed5edd4a06e05db1d7932d34bdbd68b9",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.sf_cg@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.sf_cg",
+      "severity": "mandatory",
+      "sha256": "9bba44d867a3c35b8b441610be639c7386013c42a5076cf3cf5f380cd2f8d412",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "pass",
+          "inputs": {
+            "lot_legally_existed_before_2023_06_01": true,
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family on a pre-2023 parcel passes"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "lot_legally_existed_before_2023_06_01": false,
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family on a newer parcel fails"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "lot_legally_existed_before_2023_06_01"
+          ],
+          "inputs": {
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family, parcel age unstated, is unknown"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "a duplex principal is not restricted by this rule"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "N1-C",
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "not applicable outside CG"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N2-C",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#152-global-use-matrix",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "| Dwelling – Single-Family | X | X | X | X | X | X | PC | PC | Not allowed | PC | PC | Not allowed | PC | PC | PC | Not allowed | Not allowed |",
+          "section_id": "152-global-use-matrix",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "In conjunction with a single-family dwelling in any zoning district in which a single-family dwelling is allowed and in accordance with the prescribed conditions of Section 15.4.HH.",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "Table 15-1 does not allow a single-family dwelling in N2-C or CR (\"Not allowed\"), and 15.6.F.2.a permits an ADU with a single-family dwelling only \"in any zoning district in which a single-family dwelling is allowed\". In N2-C and CR an ADU with a single-family principal therefore fails (an ADU with a duplex is decided by the other use rules). Principal dwelling: {principal_dwelling_type}.",
+      "expression": {
+        "left": {
+          "input": "principal_dwelling_type"
+        },
+        "op": "ne",
+        "right": {
+          "literal": "single_family"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "single_family",
+            "duplex",
+            "triplex",
+            "quadraplex",
+            "multi_family",
+            "manufactured_home",
+            "other_or_none"
+          ],
+          "name": "principal_dwelling_type",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "fail",
+      "on_true": "pass",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "consensus_readers": 3,
+        "consensus_record_uri": "consensus/records/clt.adu.use.sf_district@1.json",
+        "consensus_sha256": "22e56f9d29dcd3474dcde2bec2563f3bdf7a7281d8392d5cd115d893d78e7b31",
+        "independent_pass_uri": null,
+        "record_uri": "review_records/clt.adu.use.sf_district@1.json",
+        "reviewed_at": "2026-11-02T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "ai_consensus"
+      },
+      "rule_id": "clt.adu.use.sf_district",
+      "severity": "mandatory",
+      "sha256": "b561b0e767f32b3fce021771f8d9cf646f2893b9748db9e81579154879076fb6",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "fail",
+          "inputs": {
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family principal in N2-C fails"
+        },
+        {
+          "expected": "fail",
+          "inputs": {
+            "$district": "CR",
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "single-family principal in CR fails"
+        },
+        {
+          "expected": "pass",
+          "inputs": {
+            "principal_dwelling_type": "duplex"
+          },
+          "name": "a duplex principal is not restricted by this rule"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "principal_dwelling_type"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "N1-C",
+            "principal_dwelling_type": "single_family"
+          },
+          "name": "not applicable in N1-C, where single-family is allowed"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "applicability": {
+        "districts": [
+          "N1-A",
+          "N1-B",
+          "N1-C",
+          "N1-D",
+          "N1-E",
+          "N1-F",
+          "N2-A",
+          "N2-B",
+          "N2-C",
+          "CG",
+          "CR"
+        ],
+        "effective_from": null,
+        "effective_to": null,
+        "jurisdiction_id": "nc-37119-charlotte",
+        "legal_state": "effective",
+        "overlays": null,
+        "project_types": [
+          "adu_accessory_dwelling"
+        ]
+      },
+      "approval_receipt": null,
+      "citations": [
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#156-accessory-uses-prescribed-conditions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "An ADU located within an accessory structure shall comply with the following additional requirements:",
+          "section_id": "156-accessory-uses-prescribed-conditions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Dwelling – Single-Family. A structure containing only one dwelling unit.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        },
+        {
+          "attribute_record_id": null,
+          "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses#153-use-definitions",
+          "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+          "observed_at": "2026-11-01T19:48:11Z",
+          "quote": "Dwelling – Duplex. A structure containing two dwelling units.",
+          "section_id": "153-use-definitions",
+          "source_id": "charlotte_udo_article_15"
+        }
+      ],
+      "dependencies": [],
+      "exceptions": [],
+      "explanation_template": "ADU location: {adu_location}. 15.6.F.6 sets extra requirements for \"An ADU located within an accessory structure\", which implies an ADU may also be located elsewhere, but the text states no standard for an ADU inside the principal structure, and 15.3 defines a single-family dwelling as \"A structure containing only one dwelling unit\" and a duplex as \"A structure containing two dwelling units\": a single-family structure holding an ADU contains two dwelling units. Whether an ADU within the principal structure is an ADU or makes the structure a duplex (or a duplex a triplex) is not settled: review (ask the Zoning Administrator). Not applicable to an ADU in an accessory structure.",
+      "expression": {
+        "left": {
+          "input": "adu_location"
+        },
+        "op": "eq",
+        "right": {
+          "literal": "within_principal_structure"
+        }
+      },
+      "family": "use",
+      "inputs": [
+        {
+          "enum": [
+            "accessory_structure",
+            "within_principal_structure",
+            "manufactured_home",
+            "recreational_vehicle_travel_trailer_camper_or_motor_vehicle"
+          ],
+          "name": "adu_location",
+          "required": false,
+          "source_kinds": [
+            "user_input"
+          ],
+          "type": "enum"
+        }
+      ],
+      "on_false": "not_applicable",
+      "on_true": "manual_review",
+      "owner": "josh",
+      "precedence": 10,
+      "released_at": null,
+      "review": {
+        "independent_pass_uri": "docs/plans/rule-atlas/bundles/nc-charlotte/adu_accessory_dwelling/consensus-v1/CONSENSUS-v1.md",
+        "record_uri": "review_records/clt.adu.use.within_principal_unsettled@1.json",
+        "reviewed_at": "2026-11-04T00:00:00Z",
+        "reviewer": "claude-adjudicator (delegated by Josh 2026-10-31)",
+        "status": "machine"
+      },
+      "rule_id": "clt.adu.use.within_principal_unsettled",
+      "severity": "mandatory",
+      "sha256": "fc29e24ba2f9e86f53da3367fdc719c6fc1d399ef2e4ae7b4b56f7020abb7ea5",
+      "supersedes": null,
+      "test_vectors": [
+        {
+          "expected": "manual_review",
+          "inputs": {
+            "adu_location": "within_principal_structure"
+          },
+          "name": "an ADU inside the principal structure is a review"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "adu_location": "accessory_structure"
+          },
+          "name": "an ADU in an accessory structure is not applicable"
+        },
+        {
+          "expected": "unknown",
+          "expected_missing": [
+            "adu_location"
+          ],
+          "inputs": {},
+          "name": "unstated is unknown"
+        },
+        {
+          "expected": "not_applicable",
+          "inputs": {
+            "$district": "IMU",
+            "adu_location": "within_principal_structure"
+          },
+          "name": "not applicable outside the covered districts"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "source_versions": [
+    {
+      "cite_url": "https://charlotteudo.org/articles/part-i-ordinance-introduction/article-2-rules-of-construction-abbreviations-definitions",
+      "harvest_sha256": "70202dca952dd54349a287b759ec5ab69fb20e43d84c1392e94a85c7deb0881c",
+      "observed_at": "2026-11-01T19:49:47Z",
+      "source_id": "charlotte_udo_article_2",
+      "version_label": "Amended March 23, 2026"
+    },
+    {
+      "cite_url": "https://charlotteudo.org/articles/part-vi-special-purpose-overlay-zoning-districts/article-14-special-purpose-overlay-zoning-districts",
+      "harvest_sha256": "6452aa59e239a01d29a30d460fc2df3949a713d2e9a128d223cbef5677560348",
+      "observed_at": "2026-11-01T19:48:09Z",
+      "source_id": "charlotte_udo_article_14",
+      "version_label": "Amended March 23, 2026"
+    },
+    {
+      "cite_url": "https://charlotteudo.org/articles/part-vii-uses/article-15-uses",
+      "harvest_sha256": "a9989559b22c72022b3a42271fdbefff5c7700044b43b9b37a39645fc42d0b12",
+      "observed_at": "2026-11-01T19:48:11Z",
+      "source_id": "charlotte_udo_article_15",
+      "version_label": "Amended March 23, 2026"
+    },
+    {
+      "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-16-general-development-regulations",
+      "harvest_sha256": "d7c44c0341d00db180779ca97d669bdea3a07df2af6fd55da65df04e6f9bc8d4",
+      "observed_at": "2026-11-01T19:50:04Z",
+      "source_id": "charlotte_udo_article_16",
+      "version_label": "Amended March 23, 2026"
+    },
+    {
+      "cite_url": "https://charlotteudo.org/articles/part-viii-general-development-zoning-standards/article-17-accessory-structures",
+      "harvest_sha256": "6c5fe8e8cef45a86dd14a773d31bc11f1419a29130ccbdf853880963e79a2c74",
+      "observed_at": "2026-11-01T19:48:13Z",
+      "source_id": "charlotte_udo_article_17",
+      "version_label": "Amended March 23, 2026"
+    }
+  ]
+}

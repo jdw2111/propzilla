@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>pzil — NC Property &amp; Deal Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
+  <link href="/static/app.css?v=4" rel="stylesheet" />
+</head>
+<body>
+  <!-- Full-Bleed MapLibre Canvas -->
+  <div id="map"></div>
+
+  <!-- Optional Read-Only Showcase Pill (only shown when PZIL_PUBLIC_SHOWCASE=1) -->
+  <div id="oss-showcase-pill" class="glass-strong" style="display:none;position:fixed;top:14px;right:14px;z-index:25;padding:6px 12px;border-radius:999px;font-size:12px;align-items:center;gap:10px;border:1px solid rgba(16,185,129,0.35);">
+    <span style="display:inline-flex;align-items:center;gap:6px;color:#10b981;font-weight:600;"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>Read-Only Showcase</span>
+    <a id="oss-gh-link" href="https://github.com/jdw2111/propzilla" target="_blank" rel="noopener" style="color:#e5e7eb;text-decoration:none;font-weight:600;border-left:1px solid rgba(255,255,255,0.15);padding-left:10px;">Propzilla Open Source (MIT) ↗</a>
+    <a id="oss-auth-link" href="/auth/login" style="color:#94a3b8;text-decoration:none;font-size:11px;border-left:1px solid rgba(255,255,255,0.15);padding-left:10px;">Admin</a>
+  </div>
+  <script>
+    fetch('/api/session').then(r => r.ok ? r.json() : null).then(s => {
+      const el = document.getElementById('oss-showcase-pill');
+      if (!el || !s) return;
+      if (s.public_showcase) {
+        el.style.display = 'flex';
+        if (s.github_url) document.getElementById('oss-gh-link').href = s.github_url;
+        const al = document.getElementById('oss-auth-link');
+        if (s.authenticated) { al.textContent = 'Sign out'; al.href = '/auth/logout'; }
+      } else {
+        el.style.display = 'none';
+      }
+    }).catch(() => {});
+  </script>
+
+  <!-- Zone 1: Floating Top-Left Omnibox -->
+  <div id="omnibox" class="glass-strong">
+    <button id="brand-btn" class="brand-btn" title="Region jumps & live database stats">
+      <span class="brand-dot"></span>
+      <span>pzil</span>
+      <span class="brand-region" id="active-region-lbl">NC ▾</span>
+    </button>
+    <input id="omni-input" type="text" placeholder="Search address, LLC, brand, or ask AI…" autocomplete="off" />
+    <span class="kbd-hint">⌘K</span>
+    <button id="btn-toggle-rail" class="icon-btn active" title="Toggle workspace rail (⌘\)">◧</button>
+  </div>
+
+  <!-- Brand / Region Jump & Live Data Stats Popover -->
+  <div id="region-popover" class="glass-strong">
+    <div class="pop-title">Quick Corridor Jumps</div>
+    <div class="jump-grid">
+      <button data-jump="-79.38,35.52,7.2,NC">All NC</button>
+      <button data-jump="-80.8431,35.2271,14.5,CLT">Charlotte</button>
+      <button data-jump="-78.6382,35.7796,14.5,RDU">Raleigh</button>
+      <button data-jump="-78.8986,35.9940,14.5,DUR">Durham</button>
+      <button data-jump="-82.5515,35.5951,14.5,AVL">Asheville</button>
+      <button data-jump="-77.9447,34.2257,14.5,ILM">Wilmington</button>
+      <button data-jump="-80.2442,36.0999,14.5,WS">Winston</button>
+      <button data-jump="-79.7920,36.0726,14.5,GSO">Greensboro</button>
+      <button data-jump="-84.3880,33.7490,14.2,ATL">Atlanta</button>
+    </div>
+    <div class="pop-title">Active State Scope</div>
+    <select id="global-state" class="field-select" style="margin-bottom:8px;">
+      <option value="37" selected>North Carolina (NC — Priority)</option>
+      <option value="ALL">All SE States (NC · GA · SC · TN · VA)</option>
+      <option value="13">Georgia (GA)</option>
+      <option value="45">South Carolina (SC)</option>
+      <option value="47">Tennessee (TN)</option>
+      <option value="51">Virginia (VA)</option>
+    </select>
+    <div id="stats-mini" class="stats-mini">Loading coverage…</div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
+      <span>Shortcuts: <span class="kbd-hint">J/K</span> <span class="kbd-hint">A/W/P</span> <span class="kbd-hint">S</span> <span class="kbd-hint">Esc</span></span>
+      <a href="/auth/logout" style="color:var(--text-secondary);text-decoration:none;">Sign out</a>
+    </div>
+  </div>
+
+  <!-- Zone 2: Collapsible Left Intelligence Rail (3 Intent Modes) -->
+  <aside id="workspace-rail" class="glass">
+    <div class="mode-bar">
+      <button class="mode-btn active" data-mode="radar" id="mode-radar">
+        <span>⚡ Radar</span>
+        <span class="count-badge" id="radar-badge" style="display:none;">0</span>
+      </button>
+      <button class="mode-btn" data-mode="explore" id="mode-explore">
+        <span>⌕ Explore</span>
+      </button>
+      <button class="mode-btn" data-mode="intel" id="mode-intel">
+        <span>✦ Intel</span>
+      </button>
+    </div>
+
+    <!-- MODE 1: RADAR (AI Deal Inbox + Tier-1 Signals + Mandates) -->
+    <section id="pane-radar" class="mode-pane active">
+      <div class="radar-head">
+        <div class="radar-status-row">
+          <div class="status-pill">
+            <span class="pulse-dot" id="radar-dot"></span>
+            <span id="radar-status-txt">Radar Active</span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button id="btn-engine-menu" class="btn-ghost" title="Radar Engine, Buy Box & Calibration">⚙ Engine ▾</button>
+          </div>
+        </div>
+
+        <!-- Compact Engine Admin Popover -->
+        <div id="engine-menu">
+          <div class="engine-grid">
+            <button id="btn-run-radar" class="btn-ghost">Run Radar ($0)</button>
+            <button id="btn-run-cycle" class="btn-primary">Run 7-Desk Cycle</button>
+            <button id="btn-tune-box" class="btn-ghost">Tune Buy Box</button>
+            <button id="btn-calibration" class="btn-ghost">Desk Calibration</button>
+          </div>
+        </div>
+
+        <!-- Inline Buy-Box Mandate Editor -->
+        <div id="mandate-editor">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <b style="color:var(--accent);">Tune Buy-Box Criteria</b>
+            <button id="btn-close-mandate" class="icon-btn" style="width:22px;height:22px;font-size:11px;">✕</button>
+          </div>
+          <select id="me-code" class="field-select" style="margin-bottom:6px;"></select>
+          <div class="form-grid">
+            <input id="me-vpd" class="field-input" type="number" placeholder="Min VPD (15000)" />
+            <input id="me-maxprice" class="field-input" type="number" placeholder="Max Price ($)" />
+            <input id="me-minacres" class="field-input" type="number" step="0.1" placeholder="Min Acres (0.6)" />
+            <input id="me-maxacres" class="field-input" type="number" step="0.1" placeholder="Max Acres (3.5)" />
+          </div>
+          <input id="me-counties" class="field-input" placeholder="County FIPS filter (blank = all 100 NC counties)" style="margin-top:6px;" />
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button id="btn-save-mandate" class="btn-primary" style="flex:1;">Save &amp; Rescan ($0)</button>
+          </div>
+        </div>
+
+        <!-- Collapsible 1-line Morning Briefing -->
+        <div id="briefing-bar" class="briefing-bar" style="display:none;">
+          <div class="briefing-head">
+            <span id="briefing-headline">Morning Briefing</span>
+            <span style="font-size:10px;color:var(--text-muted);">▾</span>
+          </div>
+          <div id="briefing-body" class="briefing-body"></div>
+        </div>
+
+        <!-- Active Mandate Toggles -->
+        <div id="mandate-chips" class="chip-row"></div>
+
+        <!-- Inbox Triage Sub-Filters -->
+        <div class="chip-row" id="inbox-filter-row">
+          <button class="chip active-filter" data-inbox="pending">Pending</button>
+          <button class="chip" data-inbox="approved">Approved</button>
+          <button class="chip" data-inbox="watching">Watching</button>
+          <button class="chip" data-inbox="signals">Tier-1 Signals</button>
+        </div>
+      </div>
+
+      <div id="radar-feed" class="rail-scroll">
+        <div style="color:var(--text-muted);font-size:12px;padding:12px;">Loading NC Dual-Graph AI Radar…</div>
+      </div>
+    </section>
+
+    <!-- MODE 2: EXPLORE (Unified Spatial Search: Parcels, Listings, Deeds, Car Washes, Tenants, Projects, Portfolios) -->
+    <section id="pane-explore" class="mode-pane">
+      <div class="explore-head">
+        <div class="scope-strip" id="explore-scopes">
+          <button class="scope-pill active" data-scope="parcels">Parcels</button>
+          <button class="scope-pill" data-scope="listings">Listings</button>
+          <button class="scope-pill" data-scope="rentals">🏠 Rentals</button>
+          <button class="scope-pill" data-scope="carwashes">Car Washes</button>
+          <button class="scope-pill" data-scope="sales">Deeds</button>
+          <button class="scope-pill" data-scope="tenants">Tenants</button>
+          <button class="scope-pill" data-scope="projects">Projects</button>
+          <button class="scope-pill" data-scope="portfolios">Portfolios</button>
+          <button class="scope-pill" data-scope="corporate">PE / Corp</button>
+          <button class="scope-pill" data-scope="strategies">★ Strategies</button>
+          <button class="scope-pill" data-scope="forecast">📈 2-3yr Growth</button>
+          <button class="scope-pill" data-scope="billboard_rules">🪧 Billboard Rules</button>
+          <button class="scope-pill" data-scope="brands">🚀 Brands (65)</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <input id="exp-q" class="field-input" placeholder="Address, owner, brand, or keyword…" />
+          <button id="btn-exp-go" class="btn-primary">Search</button>
+        </div>
+        <div class="form-grid" id="exp-filters">
+          <select id="exp-county" class="field-select">
+            <option value="">All Counties</option>
+            <option value="119">Mecklenburg (Charlotte)</option>
+            <option value="183">Wake (Raleigh)</option>
+            <option value="063">Durham</option>
+            <option value="081">Guilford (Greensboro)</option>
+            <option value="067">Forsyth (Winston-Salem)</option>
+            <option value="123">Montgomery (Troy / Uwharrie)</option>
+            <option value="151">Randolph (Asheboro)</option>
+            <option value="159">Rowan (Salisbury)</option>
+            <option value="057">Davidson (Lexington / Thomasville)</option>
+            <option value="059">Davie (Mocksville)</option>
+            <option value="025">Cabarrus (Concord)</option>
+            <option value="179">Union (Monroe / Waxhaw)</option>
+            <option value="071">Gaston (Gastonia / Belmont)</option>
+            <option value="097">Iredell (Mooresville / Statesville)</option>
+            <option value="109">Lincoln (Lincolnton)</option>
+            <option value="167">Stanly (Albemarle)</option>
+            <option value="125">Moore (Pinehurst / Southern Pines)</option>
+            <option value="153">Richmond (Rockingham)</option>
+            <option value="007">Anson (Wadesboro)</option>
+            <option value="001">Alamance (Burlington)</option>
+            <option value="035">Catawba (Hickory)</option>
+            <option value="021">Buncombe (Asheville)</option>
+            <option value="129">New Hanover (Wilmington)</option>
+            <option value="051">Cumberland (Fayetteville)</option>
+            <option value="101">Johnston</option>
+            <option value="037">Chatham</option>
+            <option value="135">Orange (Chapel Hill)</option>
+          </select>
+          <select id="exp-subfilter" class="field-select">
+            <option value="">Any Type / Status</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-secondary);">
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="exp-bbox" />
+            <span>Search visible map area</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" id="exp-absentee-wrap">
+            <input type="checkbox" id="exp-absentee" />
+            <span>Absentee only</span>
+          </label>
+        </div>
+      </div>
+      <div id="explore-results" class="rail-scroll">
+        <div style="color:var(--text-muted);font-size:12px;padding:12px;">Select a scope or search above — results plot directly on the map.</div>
+      </div>
+    </section>
+
+    <!-- MODE 3: INTEL (Parcel-Aware Copilot + NC Building Codes) -->
+    <section id="pane-intel" class="mode-pane">
+      <div class="intel-subbar">
+        <button class="chip active-filter" data-intel="copilot" id="btn-intel-copilot" style="text-align:center;">✦ Copilot</button>
+        <button class="chip" data-intel="public" id="btn-intel-public" style="text-align:center;">📊 Public Intel</button>
+        <button class="chip" data-intel="codes" id="btn-intel-codes" style="text-align:center;">§ NC Codes</button>
+      </div>
+
+      <div id="intel-copilot" class="copilot-wrap">
+        <div id="copilot-scope" class="copilot-scope">
+          <span id="copilot-scope-lbl">📍 Scoped to selected parcel</span>
+          <button id="btn-clear-copilot-scope" class="icon-btn" style="width:20px;height:20px;font-size:11px;">✕</button>
+        </div>
+        <div class="chip-row" id="copilot-starters">
+          <button class="chip" data-prompt="What is the right offer price considering comps, AVM, and debt floor?">Offer price &amp; debt floor?</button>
+          <button class="chip" data-prompt="Who owns this property and what is the best off-market outreach angle?">Owner outreach angle?</button>
+          <button class="chip" data-prompt="Show top dark NC car washes with >20,000 VPD and motivated owners">Top dark car washes &gt;20k VPD</button>
+        </div>
+        <div id="copilot-thread" class="copilot-thread">
+          <div class="chat-msg">Ask me anything about NC car washes, comps, zoning/codes, or click any parcel on the map to ask deal-specific offer-pricing questions grounded in Postgres.</div>
+        </div>
+        <div class="copilot-composer">
+          <input id="copilot-input" class="field-input" placeholder="Ask pzil Copilot…" />
+          <button id="btn-copilot-send" class="btn-primary">Ask</button>
+        </div>
+      </div>
+
+      <div id="intel-public" class="copilot-wrap" style="display:none;">
+        <div id="macro-rates-strip" class="chip-row" style="margin-bottom:4px;"></div>
+        <div class="chip-row" id="pub-sector-chips">
+          <button class="chip active-filter" data-psec="all">All (24)</button>
+          <button class="chip" data-psec="car_wash_operator">Car Wash</button>
+          <button class="chip" data-psec="car_wash_net_lease_reit">Net-Lease</button>
+          <button class="chip" data-psec="self_storage_reit">Storage</button>
+          <button class="chip" data-psec="industrial_cre_reit">Industrial</button>
+          <button class="chip" data-psec="retail_nnn_reit">Retail NNN</button>
+          <button class="chip" data-psec="homebuilder">Builders</button>
+          <button class="chip" data-psec="sfr_landlord_reit">SFR PE</button>
+          <button class="chip" data-psec="multifamily_reit">Multifamily</button>
+        </div>
+        <div id="public-intel-list" class="copilot-thread">
+          <div style="color:var(--text-muted);font-size:12px;">Loading public real estate REIT &amp; operator SEC benchmarks…</div>
+        </div>
+      </div>
+
+      <div id="intel-codes" class="copilot-wrap" style="display:none;">
+        <div class="form-grid">
+          <select id="code-family" class="field-select">
+            <option value="">All NC Codes (2018)</option>
+            <option value="building">NC Building Code (IBC)</option>
+            <option value="residential">NC Residential Code (IRC)</option>
+            <option value="fire">NC Fire Code</option>
+            <option value="plumbing">NC Plumbing Code</option>
+            <option value="mechanical">NC Mechanical Code</option>
+            <option value="energy">NC Energy Code</option>
+            <option value="udo_zoning">Charlotte / Raleigh UDO</option>
+          </select>
+          <button id="btn-code-go" class="btn-primary">Search Codes</button>
+        </div>
+        <input id="code-q" class="field-input" placeholder="e.g. car wash, oil separator, ADU, setback, sprinkler…" />
+        <div id="code-results" class="copilot-thread">
+          <div style="color:var(--text-muted);font-size:12px;">Search 10,800+ indexed NC Building Code &amp; UDO sections.</div>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Zone 3: Right Slide-Over Executive Deal & Parcel Workbench -->
+  <section id="workbench" class="glass-strong">
+    <div id="wb-content" style="display:flex;flex-direction:column;height:100%;"></div>
+  </section>
+
+  <!-- Top-Right Dynamic Choropleth Lens Readout Chip -->
+  <div id="lens-readout" class="glass-strong"></div>
+
+  <!-- Spatial Deal Stage Bar (Shows when a Parcel / Deal is active!) -->
+  <div id="deal-stage-bar" class="glass-strong">
+    <span style="font-size:10.5px;font-weight:700;color:var(--map-focus);padding:0 5px;">DEAL STAGE</span>
+    <button class="chip active-filter" id="stg-rings" title="Toggle 1/3/5-mile geodesic trade rings">◯ 1·3·5mi</button>
+    <button class="chip active-filter" id="stg-comps" title="Toggle 2.5-mile arms-length comps">◆ Comps (<span id="stg-comps-n">0</span>)</button>
+    <button class="chip active-filter" id="stg-rivals" title="Toggle competing car washes within 5 miles">⬡ Rivals (<span id="stg-rivals-n">0</span>)</button>
+    <button class="chip" id="stg-portfolio" title="Plot Sister-LLC Owner Portfolio on map">✦ Portfolio (<span id="stg-port-n">0</span>)</button>
+    <button class="chip" id="stg-fit" title="Fit 3-mile trade area between panels">Fit 3mi</button>
+    <button class="icon-btn" id="stg-clear" style="width:24px;height:24px;font-size:11px;" title="Clear Deal Stage">✕</button>
+  </div>
+
+  <!-- Upward Popover: Layers Studio -->
+  <div id="layers-popover" class="glass-strong dock-popover">
+    <div id="layers-header">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span class="pop-title" style="margin:0;">Map Layers</span>
+        <select id="parcel-color-mode" class="field-select" style="width:148px;padding:3px 6px;font-size:11px;">
+          <option value="landuse" selected>Parcels: Land Use</option>
+          <option value="owner">Parcels: Owner/LLC</option>
+          <option value="flood">Parcels: SFHA Flood</option>
+          <option value="value">Parcels: Assessed $</option>
+          <option value="clean">Parcels: Clean</option>
+        </select>
+      </div>
+      <div id="landuse-legend" style="display:flex;flex-wrap:wrap;gap:4px 8px;font-size:10px;color:var(--text-secondary);">
+        <span><span class="dot" style="background:#22c55e;"></span>Resi</span>
+        <span><span class="dot" style="background:#f59e0b;"></span>MultiFam</span>
+        <span><span class="dot" style="background:#14b8a6;"></span>Mixed-Use</span>
+        <span><span class="dot" style="background:#38bdf8;"></span>Comm</span>
+        <span><span class="dot" style="background:#a855f7;"></span>Ind</span>
+        <span><span class="dot" style="background:#ef4444;"></span>Gov</span>
+        <span><span class="dot" style="background:#ec4899;"></span>School/Civic</span>
+        <span><span class="dot" style="background:#84cc16;"></span>Ag</span>
+        <span><span class="dot" style="background:#eab308;"></span>Vacant</span>
+      </div>
+      <div id="active-layers-bar">
+        <div id="active-layers-strip"></div>
+        <button type="button" id="btn-clear-all-layers" class="layer-clear-btn" title="Turn off all map dots and overlays">Clear All</button>
+      </div>
+    </div>
+
+    <div id="layers-body">
+      <details class="layer-group" open>
+        <summary>
+          <span>Core Overlays</span>
+          <span class="grp-right"><span class="grp-badge" data-grp-cnt>3</span><span class="grp-chev">▾</span></span>
+        </summary>
+        <div class="layer-group-inner">
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-parcel-labels" checked /><span class="dot" style="background:#f8fafc;border:1px solid #38bdf8;"></span>Parcel Labels (Anchors · QSR · Gov)</label>
+            <span class="layer-cnt" id="cnt-parcel-labels">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-parcel-labels">
+            <div class="chip-row" id="lbl-type-chips">
+              <button class="chip active-filter" data-ltype="all">All</button>
+              <button class="chip" data-ltype="qsr_food">QSR/Food</button>
+              <button class="chip" data-ltype="school_edu">Schools</button>
+              <button class="chip" data-ltype="gov_building">Gov Bldgs</button>
+              <button class="chip" data-ltype="retail_gas">Retail/Gas</button>
+              <button class="chip" data-ltype="wash_storage">Wash/Stor</button>
+              <button class="chip" data-ltype="medical">Medical</button>
+              <button class="chip" data-ltype="bank">Banks</button>
+              <button class="chip" data-ltype="parks_worship">Park/Church</button>
+            </div>
+          </div>
+
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-listings" checked /><span class="dot" style="background:#f59e0b;"></span>Active Listings (Comm · Ind · Res)</label>
+            <span class="layer-cnt" id="cnt-listings">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-listings">
+            <div class="chip-row" style="margin-bottom:3px;" id="listing-class-chips">
+              <button class="chip active-filter" data-lcls="all">All</button>
+              <button class="chip" data-lcls="commercial">Commercial</button>
+              <button class="chip" data-lcls="industrial">Industrial</button>
+              <button class="chip" data-lcls="residential">Residential</button>
+              <button class="chip" data-lcls="multifamily">MultiFam</button>
+              <button class="chip" data-lcls="land">Land</button>
+            </div>
+            <div class="chip-row" id="listing-type-chips">
+              <button class="chip active-filter" data-ltyp="all">Sale + Lease</button>
+              <button class="chip" data-ltyp="for_sale">For Sale</button>
+              <button class="chip" data-ltyp="for_lease">For Lease</button>
+            </div>
+          </div>
+
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-ai-deals" checked /><span class="dot" style="background:#f59e0b;box-shadow:0 0 6px #f59e0b;"></span>AI Radar Deals</label>
+            <span class="layer-cnt" id="cnt-ai-deals">0</span>
+          </div>
+
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-carwashes" /><span class="dot" style="background:#10b981;"></span>Car Washes (Active/Dark/Plan)</label>
+            <span class="layer-cnt" id="cnt-carwashes">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-carwashes" style="display:none;">
+            <div class="chip-row" style="margin-bottom:3px;" id="cw-status-chips">
+              <button class="chip active-filter" data-cw="all">All</button>
+              <button class="chip" data-cw="active">Active</button>
+              <button class="chip" data-cw="non_operating">Dark</button>
+              <button class="chip" data-cw="future_planned">Planned</button>
+            </div>
+            <div class="chip-row" style="margin-bottom:3px;" id="cw-format-chips">
+              <button class="chip active-filter" data-cwfmt="all">All Formats</button>
+              <button class="chip" data-cwfmt="express_tunnel">Tunnel</button>
+              <button class="chip" data-cwfmt="touch_free">Touch-Free</button>
+              <button class="chip" data-cwfmt="self_serve">Self-Serve</button>
+              <button class="chip" data-cwfmt="gas_station_wash">Gas/C-Store</button>
+              <button class="chip" data-cwfmt="hand_mobile">Hand/Mobile</button>
+            </div>
+            <div class="chip-row" id="cw-vintage-chips">
+              <button class="chip active-filter" data-cwvin="all">All Eras</button>
+              <button class="chip" data-cwvin="new_wave_2022_plus">2022+ Wave</button>
+              <button class="chip" data-cwvin="boom_2017_2021">2017–21</button>
+              <button class="chip" data-cwvin="legacy">Legacy (&lt;2014)</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="layer-group">
+        <summary>
+          <span>Market &amp; Ownership</span>
+          <span class="grp-right"><span class="grp-badge zero" data-grp-cnt>0</span><span class="grp-chev">▾</span></span>
+        </summary>
+        <div class="layer-group-inner">
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-rentals" /><span class="dot" style="background:#2dd4bf;"></span>Rental Listings (SFR · TH · Apt)</label>
+            <span class="layer-cnt" id="cnt-rentals">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-rentals" style="display:none;">
+            <div class="chip-row" id="rental-type-chips">
+              <button class="chip active-filter" data-rtype="all">All</button>
+              <button class="chip" data-rtype="sfr">Houses (SFR)</button>
+              <button class="chip" data-rtype="th_condo">TH / Condo</button>
+              <button class="chip" data-rtype="apt_mf">Apt / MF</button>
+              <button class="chip" data-rtype="price_cut">Price Cuts</button>
+              <button class="chip" data-rtype="leased">Recently Leased</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-sales" /><span class="dot" style="background:#60a5fa;"></span>Recent Arms-Length Sales</label>
+            <span class="layer-cnt" id="cnt-sales">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-tax-delq" /><span class="dot" style="background:#f43f5e;"></span>Tax Delinquent / Foreclosures</label>
+            <span class="layer-cnt" id="cnt-tax-delq">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-projects" /><span class="dot" style="background:#fb923c;"></span>Planned Projects</label>
+            <span class="layer-cnt" id="cnt-projects">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-hdo" /><span class="dot" style="background:#c084fc;border:1px solid #fff;"></span>Local Historic Districts (HDO)</label>
+            <span class="layer-cnt" id="cnt-hdo">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-permits" /><span class="dot" style="background:#e2e8f0;"></span>Building Permits</label>
+            <span class="layer-cnt" id="cnt-permits">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-tenants" /><span class="dot" style="background:#f472b6;"></span>Parcel Tenants / Brands</label>
+            <span class="layer-cnt" id="cnt-tenants">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-tenants" style="display:none;">
+            <input id="map-tenant-q" class="field-input" placeholder="Filter map tenants (e.g. McDonald's, Wawa…)" style="font-size:11.5px;" />
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-storage" /><span class="dot" style="background:#818cf8;"></span>Self-Storage Facilities</label>
+            <span class="layer-cnt" id="cnt-storage">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-corp" /><span class="dot" style="background:#c084fc;"></span>PE / Corporate Buyers</label>
+            <span class="layer-cnt" id="cnt-corp">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-corp" style="display:none;">
+            <div class="chip-row" id="corp-cat-chips">
+              <button class="chip active-filter" data-ccat="all">All</button>
+              <button class="chip" data-ccat="sfr_pe_landlord">PE SFR</button>
+              <button class="chip" data-ccat="homebuilder_landbank">Builders</button>
+              <button class="chip" data-ccat="retail_qsr_expansion">Retail</button>
+              <button class="chip" data-ccat="self_storage_reit">Storage</button>
+              <button class="chip" data-ccat="industrial_hyperscale">Tech/Ind</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-gov" /><span class="dot" style="background:#3b82f6;"></span>Government Owned (Fed/State/Local)</label>
+            <span class="layer-cnt" id="cnt-gov">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-gov" style="display:none;">
+            <div class="chip-row" id="gov-level-chips">
+              <button class="chip active-filter" data-glev="all">All</button>
+              <button class="chip" data-glev="federal">Federal</button>
+              <button class="chip" data-glev="state">State</button>
+              <button class="chip" data-glev="county">County</button>
+              <button class="chip" data-glev="municipal">City/Town</button>
+              <button class="chip" data-glev="school_district">Schools</button>
+              <button class="chip" data-glev="special_district">Special</button>
+              <button class="chip" data-glev="tribal">Tribal</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="layer-group">
+        <summary>
+          <span>Passive-Rent &amp; Infrastructure</span>
+          <span class="grp-right"><span class="grp-badge zero" data-grp-cnt>0</span><span class="grp-chev">▾</span></span>
+        </summary>
+        <div class="layer-group-inner">
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-billboards" /><span class="dot" style="background:#f43f5e;border:1px solid #fff;"></span>Billboards &amp; Allowed Sites (NCDOT)</label>
+            <span class="layer-cnt" id="cnt-billboards">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-billboards" style="display:none;">
+            <div class="chip-row" id="billboard-mode-chips">
+              <button class="chip active-filter" data-bbm="all">All Signs</button>
+              <button class="chip" data-bbm="digital">Digital LED</button>
+              <button class="chip" data-bbm="scarce">Scarce / Banned City</button>
+              <button class="chip" data-bbm="eligible_new">New-Permit Eligible</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-cell-towers" /><span class="dot" style="background:#06b6d4;border:1px solid #fff;"></span>Cell Towers (FCC ASR Leases)</label>
+            <span class="layer-cnt" id="cnt-cell-towers">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-cell-towers" style="display:none;">
+            <div class="chip-row" id="tower-mode-chips">
+              <button class="chip active-filter" data-ctm="all">All Towers</button>
+              <button class="chip" data-ctm="landowner_lease">Landowner Lease $</button>
+              <button class="chip" data-ctm="major_towerco">Major TowerCos</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-substations" /><span class="dot" style="background:#facc15;"></span>HV Power Substations (&gt;=69kV)</label>
+            <span class="layer-cnt" id="cnt-substations">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-tx-lines" /><span class="dot" style="background:#f97316;"></span>HV Transmission Lines (69–500kV)</label>
+            <span class="layer-cnt" id="cnt-tx-lines">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-ev-chargers" /><span class="dot" style="background:#22d3ee;"></span>EV Fast Chargers (DCFC / NEVI)</label>
+            <span class="layer-cnt" id="cnt-ev-chargers">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-power-gen" /><span class="dot" style="background:#c084fc;border:1px solid #fff;"></span>Solar / BESS / Power Plants (EIA-860M)</label>
+            <span class="layer-cnt" id="cnt-power-gen">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-stip" /><span class="dot" style="background:#fb923c;"></span>NCDOT STIP (2026–35 Roads)</label>
+            <span class="layer-cnt" id="cnt-stip">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-fdic" /><span class="dot" style="background:#eab308;"></span>FDIC Bank Branches (Deposits)</label>
+            <span class="layer-cnt" id="cnt-fdic">0</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="layer-group">
+        <summary>
+          <span>Growth, Signals &amp; Incentives</span>
+          <span class="grp-right"><span class="grp-badge zero" data-grp-cnt>0</span><span class="grp-chev">▾</span></span>
+        </summary>
+        <div class="layer-group-inner">
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-growth-pipe" /><span class="dot" style="background:#10b981;border:1px solid #fff;"></span>2–3 Yr Growth Pipeline (Resi/Jobs/Retail)</label>
+            <span class="layer-cnt" id="cnt-growth-pipe">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-growth-pipe" style="display:none;">
+            <div class="chip-row" id="growth-pillar-chips">
+              <button class="chip active-filter" data-gpill="all">All</button>
+              <button class="chip" data-gpill="residential_neighborhood">🏘 Neighborhoods</button>
+              <button class="chip" data-gpill="jobs">🏭 Job Creators</button>
+              <button class="chip" data-gpill="retail_gravity">🛍 Retail/QSR</button>
+              <button class="chip" data-gpill="mixed_use">Mixed-Use</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-opp-sig" /><span class="dot" style="background:#f97316;"></span>Opportunity Signals (Heir/IOS/Teardown)</label>
+            <span class="layer-cnt" id="cnt-opp-sig">0</span>
+          </div>
+          <div class="layer-sub" data-subfor="lyr-opp-sig" style="display:none;">
+            <div class="chip-row" id="opp-sig-chips">
+              <button class="chip active-filter" data-osig="all">All</button>
+              <button class="chip" data-osig="heir_estate">Heir/Estate</button>
+              <button class="chip" data-osig="excess_land_ios">Excess IOS</button>
+              <button class="chip" data-osig="covered_land_teardown">Teardown</button>
+              <button class="chip" data-osig="out_of_state_long_hold">Out-of-State</button>
+              <button class="chip" data-osig="deq_dsca_hazmat">DEQ Haz/DSCA</button>
+              <button class="chip" data-osig="deq_ust_site">UST Tanks</button>
+            </div>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-warn" /><span class="dot" style="background:#dc2626;"></span>NC WARN Closings &amp; Layoffs (2026)</label>
+            <span class="layer-cnt" id="cnt-warn">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-lihtc" /><span class="dot" style="background:#34d399;"></span>HUD LIHTC (Tax-Credit MF)</label>
+            <span class="layer-cnt" id="cnt-lihtc">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-brownfields" /><span class="dot" style="background:#a3e635;"></span>NC DEQ Brownfields (5y Tax Excl.)</label>
+            <span class="layer-cnt" id="cnt-brownfields">0</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="layer-group">
+        <summary>
+          <span>Public Assistance &amp; Alt Signals</span>
+          <span class="grp-right"><span class="grp-badge zero" data-grp-cnt>0</span><span class="grp-chev">▾</span></span>
+        </summary>
+        <div class="layer-group-inner">
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-hud-housing" /><span class="dot" style="background:#fb7185;"></span>HUD Public Housing &amp; Sec 8</label>
+            <span class="layer-cnt" id="cnt-hud-housing">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-social-fac" /><span class="dot" style="background:#f59e0b;"></span>Shelters, Food Banks, Clinics &amp; Jails</label>
+            <span class="layer-cnt" id="cnt-social-fac">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-np-land" /><span class="dot" style="background:#eab308;border:1px solid #fff;"></span>Land-Rich Churches / Non-Profits</label>
+            <span class="layer-cnt" id="cnt-np-land">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-transit" /><span class="dot" style="background:#38bdf8;border:1px solid #fff;"></span>LYNX Light Rail &amp; Streetcar</label>
+            <span class="layer-cnt" id="cnt-transit">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-epa-tri" /><span class="dot" style="background:#ef4444;"></span>EPA TRI Toxic Release Plants</label>
+            <span class="layer-cnt" id="cnt-epa-tri">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-311-blight" /><span class="dot" style="background:#c084fc;"></span>Charlotte 311 Blight / Outreach / New-Build</label>
+            <span class="layer-cnt" id="cnt-311-blight">0</span>
+          </div>
+          <div class="layer-row">
+            <label><input type="checkbox" id="lyr-retail-qual" /><span class="dot" style="background:#10b981;border:1px solid #f43f5e;"></span>Retail Quality POIs (Pawn/Vape vs Prime)</label>
+            <span class="layer-cnt" id="cnt-retail-qual">0</span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Upward Popover: Choropleth Lens Studio -->
+  <div id="lens-popover" class="glass-strong dock-popover">
+    <div class="pop-title">Thematic Map Lens (Zero Camera Hijack)</div>
+    <div class="lens-grid" id="lens-buttons">
+      <button class="lens-btn active" data-lens="none">None (Clean)</button>
+      <button class="lens-btn" data-lens="traffic">Traffic (AADT VPD)</button>
+      <button class="lens-btn" data-lens="income">Median HH Income</button>
+      <button class="lens-btn" data-lens="growth">Pop Growth (4y)</button>
+      <button class="lens-btn" data-lens="crime">Violent Crime Rate</button>
+      <button class="lens-btn" data-lens="fema">FEMA Risk &amp; OZ</button>
+      <button class="lens-btn" data-lens="broadband">Fiber &amp; Broadband</button>
+      <button class="lens-btn" data-lens="power_rates">Electric Utility &amp; Rates</button>
+      <button class="lens-btn" data-lens="public_assistance">Public Assistance &amp; SNAP</button>
+      <button class="lens-btn" data-lens="retail_quality">Retail Quality (Pawn vs Prime)</button>
+    </div>
+    <div id="lens-legend-box" style="display:none;padding-top:6px;border-top:1px solid var(--border-subtle);">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+        <b id="lens-legend-title">Legend</b>
+        <label style="display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:10.5px;">
+          Opacity <input type="range" id="lens-opacity" min="15" max="80" value="44" style="width:72px;" />
+        </label>
+      </div>
+      <div id="lens-grad" class="grad-bar"></div>
+      <div id="lens-ticks" class="grad-ticks"></div>
+      <div id="lens-zoom-tip" style="display:none;margin-top:6px;font-size:10.5px;color:var(--accent);cursor:pointer;">
+        County-level lens · <u>Zoom out to NC view ↗</u>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zone 4: Bottom-Center Floating Map Control Dock -->
+  <div id="map-dock" class="glass-strong">
+    <div class="seg-group">
+      <button class="seg-btn active" id="base-dark" title="ESRI Dark Gray Canvas (S)">Dark</button>
+      <button class="seg-btn" id="base-streets" title="ESRI World Street Map (z19)">Streets</button>
+      <button class="seg-btn" id="base-sat" title="ESRI World Imagery Satellite (S)">Sat</button>
+    </div>
+    <button class="dock-btn" id="btn-layers-pop">Layers <span class="num" id="layers-active-cnt">3</span> ▾</button>
+    <button class="dock-btn" id="btn-lens-pop">Lens: <span id="lens-active-lbl">None</span> ▾</button>
+    <button class="dock-btn deals-on" id="btn-quick-deals" title="Toggle AI Radar Deal Pins">⚡ Deals</button>
+    <div class="telemetry-sep"></div>
+    <div id="viewport-telemetry" class="num">z14.5 · Loading…</div>
+  </div>
+
+  <!-- Modal Backdrop (Desk Calibration Scorecard) -->
+  <div id="modal-backdrop">
+    <div id="modal-card" class="glass-strong"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="glass-strong"></div>
+
+  <script src="/static/app.js?v=32"></script>
+</body>
+</html>

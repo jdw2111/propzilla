@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pzil"
+version = "0.1.0"
+description = "Propzilla (pzil) — Open-Source PostGIS + Dual-Graph AI Real Estate Intelligence Engine (Modular by U.S. State Pack)"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary,pool]>=3.2.0",
+    "duckdb>=1.1.0",
+    "pyarrow>=18.0.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "click>=8.1.7",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pypdf>=5.0.0",
+    "h3>=4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[project.scripts]
+pzil = "pzil.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pzil*"]
+
+[tool.setuptools.package-data]
+"pzil.web" = ["static/*.html", "static/*.js", "static/*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,112 @@
+[
+  {
+    "file": "nc-37119-charlotte__single_family_new_detached.bundle.json",
+    "jurisdiction_id": "nc-37119-charlotte",
+    "project_type": "single_family_new_detached",
+    "digest": "a683b48511f7e5f775fcc6552aff19ef24c8bf6f74f1c5fb5ca391b7f7ee18c2",
+    "bundle_id": "clt-single-family-new-detached-v2",
+    "rule_count": 57,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "nc-37119-charlotte__duplex_new_detached.bundle.json",
+    "jurisdiction_id": "nc-37119-charlotte",
+    "project_type": "duplex_new_detached",
+    "digest": "879ca10e2bb49c7c0ecb76feb25e2c88a459b0ac83e2d46a96c91b83061fec01",
+    "bundle_id": "clt-duplex-new-detached-v8",
+    "rule_count": 77,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "nc-37119-charlotte__triplex_new.bundle.json",
+    "jurisdiction_id": "nc-37119-charlotte",
+    "project_type": "triplex_new",
+    "digest": "17e12bfff44d58771a60ad886e38c972af22a32819f52853630adb380e07221d",
+    "bundle_id": "clt-triplex-new-v1",
+    "rule_count": 83,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "nc-37119-charlotte__quadraplex_new.bundle.json",
+    "jurisdiction_id": "nc-37119-charlotte",
+    "project_type": "quadraplex_new",
+    "digest": "47eb8f33b5bc4b16379f3558d0646851120bf87b8a2b62da8d98608170075784",
+    "bundle_id": "clt-quadraplex-new-v1",
+    "rule_count": 109,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "nc-37119-charlotte__adu_accessory_dwelling.bundle.json",
+    "jurisdiction_id": "nc-37119-charlotte",
+    "project_type": "adu_accessory_dwelling",
+    "digest": "1f503d7077f73e90ccc7af54f63ac038547f62fffe6bab8603fd47230498f3c8",
+    "bundle_id": "clt-adu-accessory-dwelling-v2",
+    "rule_count": 23,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "nc-37183-raleigh__duplex_new_detached.bundle.json",
+    "jurisdiction_id": "nc-37183-raleigh",
+    "project_type": "duplex_new_detached",
+    "digest": "e212fdee42321efb1e109ab1e85c9b0e3a9004090bc3042b56bacf69f2ca16cf",
+    "bundle_id": "ral-duplex-new-detached-v2",
+    "rule_count": 68,
+    "release_state": "shadow",
+    "enabled_in_nc_v1": true
+  },
+  {
+    "file": "sc-45045-greenville__single_family_new_detached.bundle.json",
+    "jurisdiction_id": "sc-45045-greenville",
+    "project_type": "single_family_new_detached",
+    "digest": "7139ba65fcb6a4a5c8544c84c694081852c50b899fce51fbf61f0445f588c876",
+    "bundle_id": "uf-leaf-greenville-sf-v1",
+    "rule_count": 26,
+    "release_state": "served",
+    "enabled_in_nc_v1": false
+  },
+  {
+    "file": "sc-45045-greenville__duplex_new_detached.bundle.json",
+    "jurisdiction_id": "sc-45045-greenville",
+    "project_type": "duplex_new_detached",
+    "digest": "ae540f673a7e09b1ae3d376300ee1d1fd22bac24238c6b7f7b741898547138a6",
+    "bundle_id": "uf-leaf-greenville-duplex-v1",
+    "rule_count": 23,
+    "release_state": "served",
+    "enabled_in_nc_v1": false
+  },
+  {
+    "file": "sc-45045-greenville__triplex_new.bundle.json",
+    "jurisdiction_id": "sc-45045-greenville",
+    "project_type": "triplex_new",
+    "digest": "1b797cc0f1947a5ff2c38c4c1f04eee4debc313a130b303beade76274b353cb8",
+    "bundle_id": "uf-leaf-greenville-triplex-v1",
+    "rule_count": 23,
+    "release_state": "served",
+    "enabled_in_nc_v1": false
+  },
+  {
+    "file": "sc-45045-greenville__quadraplex_new.bundle.json",
+    "jurisdiction_id": "sc-45045-greenville",
+    "project_type": "quadraplex_new",
+    "digest": "4fa352852029edc88858941afba5b1973ffe7d5d3de6cf9b731bf4b8d48e9484",
+    "bundle_id": "uf-leaf-greenville-quad-v1",
+    "rule_count": 23,
+    "release_state": "served",
+    "enabled_in_nc_v1": false
+  },
+  {
+    "file": "sc-45045-greenville__adu_accessory_dwelling.bundle.json",
+    "jurisdiction_id": "sc-45045-greenville",
+    "project_type": "adu_accessory_dwelling",
+    "digest": "d0087c0452a6d7c0c69c27b5974bcfae2d5264ee3756cfbcdbbdfba99746ee4a",
+    "bundle_id": "uf-leaf-greenville-adu-v1",
+    "rule_count": 8,
+    "release_state": "served",
+    "enabled_in_nc_v1": false
+  }
+]

@@ -1,0 +1,29 @@
+state_code: SC
+state_fips: "45"
+name: South Carolina
+status: starter_template
+parcel_source_name: SC County ArcGIS Public Parcel Services (York / Greenville / Charleston / Richland)
+parcel_source_url: https://gis.yorkcountygov.com/arcgis/rest/services/Public/Parcels/MapServer/0
+traffic_source_name: SCDOT Annual Average Daily Traffic (AADT)
+traffic_source_url: https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/AADT_Stations/FeatureServer/0
+default_counties:
+  - York
+  - Greenville
+  - Charleston
+county_fips_map:
+  Beaufort: "013"
+  Berkeley: "015"
+  Charleston: "019"
+  Dorchester: "035"
+  Greenville: "045"
+  Horry: "051"
+  Lancaster: "057"
+  Lexington: "063"
+  Richland: "079"
+  Spartanburg: "083"
+  York: "091"
+notes: >
+  Community Starter Template for South Carolina (state_fips=45). Partition `core.parcels_45` is already
+  provisioned in Postgres. Pair with Propzilla's nationwide federal overlays (Census ACS, FEMA, FCC Broadband,
+  EIA Power, FDIC Branches, HUD Section 8 FMR, SBA Loans, Overture POIs) to launch SC in minutes!
+  Copy this folder (`states/sc/` -> `states/fl/`, `states/tx/`, `states/oh/`, etc.) to contribute your state.
